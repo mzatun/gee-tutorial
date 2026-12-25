@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEE 遥感智能云计算 · 知识成长树（星云版）</title>
+<style>
+  :root {
+    --font-sans: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="dark"] {
+    --bg: #070b14;
+    --bg-grad: radial-gradient(circle at 50% 38%, #111b33 0%, #070b14 72%);
+    --panel: rgba(13, 19, 33, 0.88);
+    --panel-solid: #0f172a;
+    --surface: rgba(30, 41, 59, 0.62);
+    --surface-hover: rgba(51, 65, 85, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.34);
+    --text: #f1f5f9;
+    --text-sub: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --success: #34d399;
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
+    --pill-bg: rgba(15, 23, 42, 0.84);
+    --canvas-grid: rgba(148, 163, 184, 0.05);
+  }
+  [data-theme="light"] {
+    --bg: #f6f8fc;
+    --bg-grad: radial-gradient(circle at 50% 34%, #ffffff 0%, #eef2f9 75%);
+    --panel: rgba(255, 255, 255, 0.92);
+    --panel-solid: #ffffff;
+    --surface: rgba(241, 245, 249, 0.9);
+    --surface-hover: rgba(226, 232, 240, 0.92);
+    --border: rgba(15, 23, 42, 0.11);
+    --border-strong: rgba(15, 23, 42, 0.22);
+    --text: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --gold: #d97706;
+    --success: #059669;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
+    --pill-bg: rgba(255, 255, 255, 0.9);
+    --canvas-grid: rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 30;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, #2563eb, #6d28d9 52%, #0d9488);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35);
+  }
+  .brand-txt h1 {
+    margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: 0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-txt .sub {
+    font-size: 11px; color: var(--text-sub);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .top-center { display: flex; align-items: center; gap: 6px; }
+  .seg {
+    display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; padding: 3px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-sub);
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    padding: 5px 11px; border-radius: 6px; cursor: pointer; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .seg button.on {
+    background: var(--panel-solid); color: var(--text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .seg button:hover:not(.on) { color: var(--text); }
+
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .progress-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px 4px 8px; cursor: pointer;
+    transition: var(--transition);
+  }
+  .progress-pill:hover { border-color: var(--gold); }
+  .ring-wrap { width: 24px; height: 24px; position: relative; flex: none; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 24px; height: 24px; }
+  .prog-info { line-height: 1.15; }
+  .prog-info .p-num { font-size: 12px; font-weight: 700; color: var(--gold); }
+  .prog-info .p-rank { font-size: 10px; color: var(--text-sub); }
+
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 8px; height: 34px; padding: 0 10px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* Main Stage */
+  .stage {
+    position: fixed; top: 56px; left: 0; right: 0; bottom: 0;
+    background: var(--bg-grad);
+  }
+  #cv { display: block; width: 100%; height: 100%; cursor: grab; }
+  #cv:active { cursor: grabbing; }
+
+  /* Left Sidebar: Search, Filters & Learning Paths */
+  .sidebar {
+    position: fixed; top: 68px; left: 14px; bottom: 14px; width: 276px; z-index: 20;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: transform var(--transition), opacity var(--transition);
+  }
+  .sidebar.collapsed { transform: translateX(-296px); opacity: 0; pointer-events: none; }
+  .sb-head { padding: 12px 12px 8px; border-bottom: 1px solid var(--border); }
+  .search-box { position: relative; }
+  .search-box input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-family: inherit; font-size: 12.5px;
+    padding: 8px 30px 8px 30px; outline: none; transition: var(--transition);
+  }
+  .search-box input:focus { border-color: var(--accent); background: var(--panel-solid); }
+  .search-box .s-ic { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none; }
+  .search-box .s-clr {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    border: none; background: none; color: var(--text-muted); cursor: pointer;
+    font-size: 13px; display: none; padding: 2px 4px;
+  }
+  .search-box .s-clr.on { display: block; }
+
+  .sb-body { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .sb-sec-title {
+    font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+    letter-spacing: 0.6px; text-transform: uppercase; margin: 10px 0 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sb-sec-title:first-child { margin-top: 2px; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .fpill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
+    border-radius: 999px; font-size: 11px; padding: 3px 9px; cursor: pointer;
+    font-family: inherit; transition: var(--transition);
+  }
+  .fpill.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .fpill:hover:not(.on) { color: var(--text); border-color: var(--border-strong); }
+
+  .domain-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+    border-radius: 8px; cursor: pointer; transition: var(--transition);
+    margin-bottom: 3px; border: 1px solid transparent;
+  }
+  .domain-item:hover { background: var(--surface); }
+  .domain-item.off { opacity: 0.35; }
+  .domain-item .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .domain-item .d-info { flex: 1; min-width: 0; }
+  .domain-item .d-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .domain-item .d-sub { font-size: 10px; color: var(--text-sub); }
+  .domain-item .d-prog { font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); font-weight: 700; }
+
+  .path-btn {
+    width: 100%; text-align: left; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 8px;
+    padding: 7px 9px; margin-bottom: 5px; cursor: pointer; font-family: inherit;
+    transition: var(--transition);
+  }
+  .path-btn:hover { border-color: var(--accent); }
+  .path-btn.on { border-color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+  .path-btn .pt { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
+  .path-btn .pd { font-size: 10.5px; color: var(--text-sub); margin-top: 2px; }
+
+  .res-list { margin-top: 6px; }
+  .res-item {
+    width: 100%; text-align: left; border: none; background: transparent;
+    color: var(--text); padding: 6px 7px; border-radius: 7px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; font-family: inherit;
+    transition: var(--transition);
+  }
+  .res-item:hover { background: var(--surface-hover); }
+  .res-item .r-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .res-item .r-main { flex: 1; min-width: 0; }
+  .res-item .r-t { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-item .r-c { font-size: 10px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-item .r-star { font-size: 12px; flex: none; }
+
+  .sb-toggle {
+    position: fixed; top: 68px; left: 14px; z-index: 19;
+    display: none;
+  }
+  .sb-toggle.show { display: inline-flex; }
+
+  /* Right Drawer: Node Inspector & Light-Up Card */
+  .inspector {
+    position: fixed; top: 68px; right: 14px; bottom: 14px; width: 348px; z-index: 22;
+    background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateX(370px); opacity: 0; pointer-events: none;
+    transition: transform var(--transition), opacity var(--transition);
+  }
+  .inspector.on { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .ins-head {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ins-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .ins-crumb { flex: 1; font-size: 11px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ins-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .ins-title { font-size: 16.5px; font-weight: 800; line-height: 1.35; margin: 0 0 6px; }
+  .ins-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .tag {
+    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-sub);
+  }
+  .tag.lit { background: rgba(251, 191, 36, 0.16); border-color: var(--gold); color: var(--gold); font-weight: 700; }
+
+  .lightup-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px; margin-bottom: 14px;
+  }
+  .lightup-btn {
+    width: 100%; border: none; border-radius: 8px; padding: 9px 12px;
+    font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: var(--transition);
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+  }
+  .lightup-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .lightup-btn.is-lit {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+  }
+  .prereq-warn {
+    margin-top: 8px; font-size: 11px; color: var(--text-sub);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .mini-link {
+    border: none; background: none; color: var(--accent); cursor: pointer;
+    font-size: 11px; font-weight: 600; padding: 0; font-family: inherit;
+    text-decoration: underline;
+  }
+
+  .ins-sec {
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    margin: 13px 0 6px; letter-spacing: 0.4px;
+  }
+  .ins-def { font-size: 13px; line-height: 1.68; color: var(--text); margin: 0; }
+  .ins-q {
+    font-size: 12.5px; line-height: 1.6; color: var(--text);
+    background: var(--surface); border-left: 3px solid var(--accent);
+    padding: 8px 10px; border-radius: 0 8px 8px 0;
+  }
+
+  .ev-check {
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px;
+    border-radius: 7px; cursor: pointer; font-size: 12px; line-height: 1.5;
+    transition: var(--transition);
+  }
+  .ev-check:hover { background: var(--surface); }
+  .ev-check input { margin-top: 3px; accent-color: var(--gold); cursor: pointer; }
+
+  .rel-btn {
+    width: 100%; text-align: left; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 8px;
+    padding: 6px 9px; margin-bottom: 5px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; font-family: inherit; font-size: 12px;
+    transition: var(--transition);
+  }
+  .rel-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
+  .rel-btn .rd { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .rel-btn .rt { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rel-btn .rb { font-size: 10px; color: var(--text-sub); flex: none; }
+  .cross-desc { font-size: 10.5px; color: var(--text-sub); margin: -2px 0 6px 16px; line-height: 1.45; }
+
+  /* Floating Canvas Controls */
+  .canvas-tools {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 18;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 10px; display: flex; align-items: center; gap: 6px;
+    box-shadow: var(--shadow);
+  }
+  .ct-btn {
+    border: none; background: transparent; color: var(--text-sub);
+    font-family: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 5px 9px; border-radius: 999px; cursor: pointer; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .ct-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .ct-btn.on { background: var(--accent); color: #fff; }
+  .ct-sep { width: 1px; height: 16px; background: var(--border); }
+
+  /* Matrix / Outline View Overlay */
+  #matrixView {
+    position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: var(--bg); overflow-y: auto; display: none;
+    padding: 20px 24px 48px 306px;
+  }
+  #matrixView.on { display: block; }
+  #matrixView.wide { padding-left: 24px; }
+  .mx-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .mx-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+  }
+  .mx-card {
+    background: var(--panel-solid); border: 1px solid var(--border);
+    border-radius: 11px; padding: 13px 14px; cursor: pointer;
+    transition: var(--transition); position: relative;
+  }
+  .mx-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .mx-card.lit { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(251,191,36,0.28); }
+  .mx-card .mc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .mx-card .mc-g { font-size: 10.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .mx-card .mc-t { font-size: 14px; font-weight: 700; margin: 0 0 5px; line-height: 1.35; }
+  .mx-card .mc-d { font-size: 12px; color: var(--text-sub); line-height: 1.55; margin: 0 0 9px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mx-card .mc-ft { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; z-index: 40; display: none; max-width: 260px; pointer-events: none;
+    background: var(--panel-solid); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 9px 11px; box-shadow: var(--shadow);
+  }
+  #tip.on { display: block; }
+  #tip .tt-g { font-size: 10.5px; color: var(--text-sub); display: flex; align-items: center; gap: 5px; }
+  #tip .tt-t { font-size: 13px; font-weight: 700; margin: 3px 0; }
+  #tip .tt-d { font-size: 11px; color: var(--text-sub); line-height: 1.45; }
+
+  /* Progress & Backup Modal */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px); display: none; place-items: center; padding: 16px;
+  }
+  .modal-mask.on { display: grid; }
+  .modal {
+    width: 100%; max-width: 480px; background: var(--panel-solid);
+    border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 18px 20px;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 16px; }
+  .modal p { margin: 0 0 12px; font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
+  .m-bar-row { margin-bottom: 10px; }
+  .m-bar-lbl { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .m-bar-track { height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .m-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .m-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-12px);
+    z-index: 60; background: var(--panel-solid); border: 1px solid var(--gold);
+    color: var(--text); border-radius: 999px; padding: 7px 16px; font-size: 12.5px;
+    font-weight: 600; box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .brand-txt .sub { display: none; }
+    .sidebar { width: 250px; }
+    .inspector { width: calc(100vw - 28px); max-width: 360px; }
+    #matrixView { padding-left: 16px; }
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 0 10px; gap: 6px; }
+    .prog-info .p-rank { display: none; }
+    .seg button { padding: 5px 8px; font-size: 11px; }
+    .canvas-tools { max-width: 94vw; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">Δ</div>
+    <div class="brand-txt">
+      <h1>GEE 遥感智能云计算 · 知识成长树</h1>
+      <div class="sub">课程群协同建设 → 核心能力培养 → 产教融合项目对接</div>
+    </div>
+  </div>
+
+  <div class="top-center">
+    <div class="seg" role="tablist" aria-label="视图模式">
+      <button id="vTree" class="on" role="tab">🌳 成长知识树</button>
+      <button id="v3D" role="tab">✨ 3D 星云图</button>
+      <button id="vMatrix" role="tab">📋 检索卡片库</button>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="progress-pill" id="progBtn" title="查看点亮档案与学习勋章">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 28 28">
+          <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3"/>
+          <circle id="ringArc" cx="14" cy="14" r="11" fill="none" stroke="#fbbf24" stroke-width="3"
+                  stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="69.1"/>
+        </svg>
+      </div>
+      <div class="prog-info">
+        <div class="p-num" id="progNum">0 / 0 已点亮</div>
+        <div class="p-rank" id="progRank">知识探索者</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="切换明亮 / 暗黑风格">☀️ 明亮</button>
+  </div>
+</header>
+
+<button class="icon-btn sb-toggle" id="sbOpenBtn">☰ 检索与筛选</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="search-box" style="flex:1;">
+        <span class="s-ic">🔍</span>
+        <input id="searchInput" placeholder="搜索知识点、章节或实验 (/)" autocomplete="off">
+        <button class="s-clr" id="searchClear" title="清空">✕</button>
+      </div>
+      <button class="icon-btn" id="sbCloseBtn" style="height:32px;padding:0 8px;" title="收起侧栏">«</button>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div id="searchResultsWrap" style="display:none;">
+      <div class="sb-sec-title"><span>检索结果</span><span id="resCount">0</span></div>
+      <div class="res-list" id="resList"></div>
+    </div>
+
+    <div class="sb-sec-title"><span>课程领域 · 点击显隐</span><button class="mini-link" id="resetFiltersBtn">重置</button></div>
+    <div id="domainList"></div>
+
+    <div class="sb-sec-title">学习阶段筛选</div>
+    <div class="pill-row" id="stagePills">
+      <button class="fpill on" data-stage="all">全部</button>
+      <button class="fpill on" data-stage="入门">入门</button>
+      <button class="fpill" data-stage="筑基">筑基</button>
+      <button class="fpill" data-stage="进阶">进阶</button>
+      <button class="fpill" data-stage="上岗实战">上岗实战</button>
+    </div>
+
+    <div class="sb-sec-title">点亮状态筛选</div>
+    <div class="pill-row" id="litPills">
+      <button class="fpill on" data-lit="all">全部</button>
+      <button class="fpill" data-lit="lit">✨ 已点亮</button>
+      <button class="fpill" data-lit="ready">🔓 可点亮</button>
+      <button class="fpill" data-lit="unlit">○ 未点亮</button>
+    </div>
+
+    <div class="sb-sec-title">推荐点亮路线</div>
+    <button class="path-btn" data-path="full">
+      <div class="pt"><span>入门主线：从平台认知到首张影像加载</span><span>全量</span></div>
+      <div class="pd">先理解 GEE 云端平台与运行环境，掌握标量/容器/矢量/栅格对象模型，跑通首张梅州 Sentinel-2 真/假彩色合</div>
+    </button>
+    <button class="path-btn" data-path="gis32">
+      <div class="pt"><span>分析方法进阶：预处理到地表反演</span><span>路线</span></div>
+      <div class="pd">沿预处理、土地利用、指数阈值、分类、时序变化到 FVC/LST 反演的方法链递进，掌握归约器与算子在各环节的用法。</div>
+    </button>
+    <button class="path-btn" data-path="fast">
+      <div class="pt"><span>梅州综合实战航线：专题方法到区域决策</span><span>路线</span></div>
+      <div class="pd">把专题方法链复用到梅州真实区域，完成热岛、土地利用、建筑扩张、撂荒耕地与 CA 多情景预测的综合分析。</div>
+    </button>
+
+    <div class="sb-sec-title">下一颗推荐点亮</div>
+    <div id="nextRecList"></div>
+  </div>
+</aside>
+
+<main class="stage">
+  <canvas id="cv"></canvas>
+</main>
+
+<section id="matrixView">
+  <div class="mx-header">
+    <div>
+      <h2 style="margin:0;font-size:17px;">知识树结构化检索卡片库</h2>
+      <div id="mxMeta" style="font-size:12px;color:var(--text-sub);margin-top:3px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="icon-btn" id="mxLightNextBtn">✨ 推荐下一颗</button>
+      <button class="icon-btn" id="mxBackTreeBtn">🌳 返回知识树</button>
+    </div>
+  </div>
+  <div class="mx-grid" id="mxGrid"></div>
+</section>
+
+<aside class="inspector" id="inspector">
+  <div class="ins-head">
+    <span class="ins-dot" id="insDot"></span>
+    <span class="ins-crumb" id="insCrumb"></span>
+    <button class="icon-btn" id="insBackBtn" style="height:26px;padding:0 7px;display:none;">←</button>
+    <button class="icon-btn" id="insCloseBtn" style="height:26px;padding:0 7px;">✕</button>
+  </div>
+  <div class="ins-body">
+    <h2 class="ins-title" id="insTitle"></h2>
+    <div class="ins-tags" id="insTags"></div>
+
+    <div class="lightup-box">
+      <button class="lightup-btn" id="lightupBtn">✨ 点亮此知识节点</button>
+      <div class="prereq-warn" id="prereqWarn" style="display:none;"></div>
+    </div>
+
+    <div class="ins-sec">核心定义与工程定位</div>
+    <p class="ins-def" id="insDef"></p>
+
+    <div class="ins-sec">随堂质询与自测提问</div>
+    <div class="ins-q" id="insQ"></div>
+
+    <div class="ins-sec">点亮掌握判据（勾选自检）</div>
+    <div id="insEv"></div>
+
+    <div class="ins-sec">直接前置知识（构建基础）</div>
+    <div id="insPre"></div>
+
+    <div class="ins-sec">点亮后解锁（后续进阶）</div>
+    <div id="insNext"></div>
+
+    <div class="ins-sec" id="insCrossSec" style="display:none;">跨课程逻辑闭环连线</div>
+    <div id="insCross"></div>
+  </div>
+</aside>
+
+<div class="canvas-tools" id="canvasTools">
+  <button class="ct-btn" id="btnZoomIn" title="放大">＋</button>
+  <button class="ct-btn" id="btnZoomOut" title="缩小">－</button>
+  <button class="ct-btn" id="btnFit" title="重置居中">⌖ 居中全景</button>
+  <span class="ct-sep"></span>
+  <button class="ct-btn on" id="btnCrossToggle">⇄ 跨课闭环线</button>
+  <button class="ct-btn on" id="btnLabelToggle">Aa 节点标签</button>
+  <span class="ct-sep"></span>
+  <button class="ct-btn" id="btnRecommend">⚡ 下一颗可点亮</button>
+</div>
+
+<div id="tip"></div>
+<div id="toast"></div>
+
+<div class="modal-mask" id="progModal">
+  <div class="modal">
+    <h2>✨ 我的GEE 遥感智能云计算知识树点亮档案</h2>
+    <p id="modalSummary"></p>
+    <div id="modalBars"></div>
+    <div class="m-actions">
+      <button class="icon-btn" id="btnDemoLight">🌟 演示点亮主干</button>
+      <button class="icon-btn" id="btnExportJson">⬇ 导出档案 JSON</button>
+      <button class="icon-btn" id="btnImportJson">⬆ 导入档案</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+      <button class="icon-btn" id="btnResetLit" style="color:#ef4444;">↺ 清空点亮</button>
+      <button class="icon-btn" id="btnCloseModal" style="background:var(--accent);color:#fff;border-color:var(--accent);">完成</button>
+    </div>
+  </div>
+</div>
+
+<script id="tree-data" type="application/json">{"version":"v3.1","groups":[{"id":0,"name":"平台基础","short":"平台基础","verify":"掌握要点","dark":"#3B82D6","light":"#3B82D6"},{"id":1,"name":"数据类型","short":"数据类型","verify":"掌握要点","dark":"#6C5CE7","light":"#6C5CE7"},{"id":2,"name":"算子与参数","short":"算子与参数","verify":"掌握要点","dark":"#0FA3A3","light":"#0FA3A3"},{"id":3,"name":"专题方法链","short":"专题方法链","verify":"掌握要点","dark":"#F5A623","light":"#F5A623"},{"id":4,"name":"梅州综合实战","short":"梅州综合实战","verify":"掌握要点","dark":"#059669","light":"#059669"},{"id":5,"name":"学习方法","short":"学习方法","verify":"掌握要点","dark":"#64748B","light":"#64748B"}],"nodes":[{"idx":0,"id":"root","t":"GEE 遥感智能云计算知识体系","g":5,"tier":0,"parent":-1,"stage":"entry","stageFull":"entry","ch":"L1 · concept","def":"面向嘉应学院 GIS/遥感专业的 Google Earth Engine 课程：云端平台认知、数据类型与算子、七个专题方法链与梅州综合实战。","q":"请结合实际场景说明：GEE 遥感智能云计算知识体系 的核心边界与落地判据是什么？","ev":"2x级遥感在线智能计算课程","pts":["云端并行计算","对象模型驱动","专题—实战贯通"],"pre":[],"next":[1,2,3,10,11,12,13,23,24,25,26,32,33,34,35,36,37,38,39,40,41,42,43,54],"tx":0,"ty":0,"x3":90.00000000000001,"z3":-155.88457268119896,"y3":-195.0,"paths":["full"]},{"idx":1,"id":"p_define","t":"认识 GEE 平台","g":0,"tier":1,"parent":0,"stage":"entry","stageFull":"entry","ch":"L2 · concept","def":"GEE 是谷歌提供的遥感大数据分析与呈现平台，依托云端算力面向科研人员；与 Google Earth、传统 GIS 软件既有相似也有差别。","q":"请结合实际场景说明：认识 GEE 平台 的核心边界与落地判据是什么？","ev":"注册邮箱申请使用","pts":["遥感大数据云端平台","免费服务器算力","面向科研人员"],"pre":[0],"next":[4,5,6],"tx":-310,"ty":-875.0,"x3":275.0,"z3":0.0,"y3":-65.0,"paths":["full"]},{"idx":2,"id":"p_gui","t":"图形用户界面 GUI","g":0,"tier":1,"parent":0,"stage":"entry","stageFull":"entry","ch":"L2 · concept","def":"可点击操作的交互界面，无需编程基础即可浏览数据集、使用分析与分类工具完成监督分类入门。","q":"请结合实际场景说明：图形用户界面 GUI 的核心边界与落地判据是什么？","ev":"Explorer 工作区","pts":["点选交互","数据集浏览","监督分类入门"],"pre":[0],"next":[8],"tx":-400,"ty":-700.0,"x3":275.0,"z3":0.0,"y3":-65.0,"paths":["full"]},{"idx":3,"id":"p_api","t":"应用编程接口 API","g":0,"tier":1,"parent":0,"stage":"entry","stageFull":"entry","ch":"L2 · concept","def":"以代码完成空间分析的界面，包含代码与个人文件、程序编写、数据报告与结果呈现；支持上传 SHP、下载分析结果。","q":"请结合实际场景说明：应用编程接口 API 的核心边界与落地判据是什么？","ev":"code.earthengine.google.com","pts":["Code Editor","代码与个人文件","SHP 上传与结果下载"],"pre":[0],"next":[9],"tx":-310,"ty":-525.0,"x3":275.0,"z3":0.0,"y3":-65.0,"paths":["full"]},{"idx":4,"id":"p_arch","t":"云端架构：延迟求值与分片并行","g":0,"tier":2,"parent":1,"stage":"foundation","stageFull":"foundation","ch":"L3 · concept","def":"客户端 JS 先组装成计算图（DAG）发到服务器，仅在 Map.addLayer、print 或 Export 触发时按视口缩放级别分片并行计算；控制台打印的是服务端对象而非即时像素值。","q":"请结合实际场景说明：云端架构：延迟求值与分片并行 的核心边界与落地判据是什么？","ev":"打印 ImageCollection 而非像素值","pts":["延迟求值 Lazy Evaluation","Tile-based 分片并行","服务端对象"],"pre":[1],"next":[7],"tx":-220,"ty":-693.3333333333334,"x3":370.0,"z3":0.0,"y3":65.0,"paths":["full"]},{"idx":5,"id":"p_account","t":"注册与运行环境","g":0,"tier":2,"parent":1,"stage":"entry","stageFull":"entry","ch":"L3 · method","def":"通过 signup 申请教育/个人账号，具备基础 JavaScript 语法即可上手；Windows 下建议设置 UTF-8 输出编码。","q":"请结合实际场景说明：注册与运行环境 的核心边界与落地判据是什么？","ev":"GEE 教育邮箱注册说明","pts":["邮箱注册","基础 JS 语法","运行环境准备"],"pre":[1],"next":[],"tx":-400,"ty":-667.3333333333334,"x3":370.0,"z3":0.0,"y3":65.0,"paths":["full"]},{"idx":6,"id":"p_four","t":"GEE 四大核心对象家族","g":0,"tier":2,"parent":1,"stage":"foundation","stageFull":"foundation","ch":"L3 · concept","def":"Geometry/FeatureCollection 承载矢量空间，Image/ImageCollection 承载栅格时空，四类对象构成一切分析的空间—数据骨架。","q":"请结合实际场景说明：GEE 四大核心对象家族 的核心边界与落地判据是什么？","ev":"ROI + 影像集 + 样本点","pts":["矢量双对象","栅格双对象","对象家谱"],"pre":[1],"next":[],"tx":-220,"ty":-641.3333333333334,"x3":370.0,"z3":0.0,"y3":65.0,"paths":["full"]},{"idx":7,"id":"p_client","t":"客户端—服务端分工与服务端对象","g":0,"tier":2,"parent":4,"stage":"foundation","stageFull":"foundation","ch":"L3 · concept","def":"浏览器端 JS 只负责组装指令与渲染，数据存取、波段计算与归约都在 Google 服务端完成；脚本里的 ee. 对象是服务端引用，不能直接当本地数组取值。","q":"请结合实际场景说明：客户端—服务端分工与服务端对象 的核心边界与落地判据是什么？","ev":"ee.Image 引用 vs 本地数值","pts":["客户端组装指令","服务端执行计算","服务端对象不可本地索引"],"pre":[4],"next":[],"tx":-310,"ty":-615.3333333333334,"x3":370.0,"z3":0.0,"y3":65.0,"paths":["full"]},{"idx":8,"id":"p_inspector","t":"Inspector 像元探查与图层面板","g":0,"tier":2,"parent":2,"stage":"entry","stageFull":"entry","ch":"L3 · method","def":"Inspector 点击像元读取各波段反射率与属性，Layers 面板勾选切换图层、调节假彩色拉伸，是判读地物与核对结果的入口。","q":"请结合实际场景说明：Inspector 像元探查与图层面板 的核心边界与落地判据是什么？","ev":"S2 真/假彩色对照","pts":["像元波段值","图层勾选与拉伸","地物探查"],"pre":[2],"next":[],"tx":-310,"ty":-589.3333333333334,"x3":370.0,"z3":0.0,"y3":65.0,"paths":["full"]},{"idx":9,"id":"p_dataset","t":"数据集检索与影像集目录","g":0,"tier":2,"parent":3,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"通过数据集目录按传感器检索影像集 ID，读取影像 properties 与波段元数据，确认时空范围、分辨率与云量字段后再写过滤条件。","q":"请结合实际场景说明：数据集检索与影像集目录 的核心边界与落地判据是什么？","ev":"S2_SR_HARMONIZED / Landsat L2","pts":["数据集 ID 检索","波段与属性元数据","时空覆盖核对"],"pre":[3],"next":[],"tx":-400,"ty":-563.3333333333334,"x3":370.0,"z3":0.0,"y3":65.0,"paths":["full"]},{"idx":10,"id":"d_scalar","t":"标量：String / Number","g":1,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · concept","def":"ee.String 承载文本，ee.Number 承载数值，是脚本中命名、阈值与统计结果的基本载体。","q":"请结合实际场景说明：标量：String / Number 的核心边界与落地判据是什么？","ev":"阈值与统计数值","pts":["ee.String","ee.Number"],"pre":[0],"next":[14,15],"tx":-400,"ty":-350.0,"x3":137.50000000000003,"z3":238.15698604072062,"y3":-65.0,"paths":["full"]},{"idx":11,"id":"d_container","t":"容器：Dictionary / List / Array","g":1,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · concept","def":"键值映射、有序序列与数值矩阵三类容器，承载波段名、样本表、系数表与数组运算结果。","q":"请结合实际场景说明：容器：Dictionary / List / Array 的核心边界与落地判据是什么？","ev":"地类编码表","pts":["ee.Dictionary","ee.List","ee.Array"],"pre":[0],"next":[16,17,18],"tx":-310,"ty":-175.0,"x3":137.50000000000003,"z3":238.15698604072062,"y3":-65.0,"paths":["full"]},{"idx":12,"id":"d_vector","t":"矢量：Geometry / Feature / FeatureCollection","g":1,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · concept","def":"几何对象定义研究区与矢量要素，Feature 携带属性，FeatureCollection 为要素集合，是裁剪、采样与连接的空间基础。","q":"请结合实际场景说明：矢量：Geometry / Feature / FeatureCollection 的核心边界与落地判据是什么？","ev":"梅州 ROI 矩形","pts":["Point/Line/Polygon/Rectangle","Feature 属性","FeatureCollection"],"pre":[0],"next":[19,20],"tx":-400,"ty":0.0,"x3":137.50000000000003,"z3":238.15698604072062,"y3":-65.0,"paths":["full"]},{"idx":13,"id":"d_raster","t":"栅格：Image / ImageCollection","g":1,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · concept","def":"Image 为多波段影像，ImageCollection 为时空影像集；经过滤、合成、裁剪与波段运算得到分析用栅格。","q":"请结合实际场景说明：栅格：Image / ImageCollection 的核心边界与落地判据是什么？","ev":"Sentinel-2 / Landsat 影像集","pts":["多波段 Image","ImageCollection 时空集","波段与掩膜"],"pre":[0],"next":[21,22],"tx":-310,"ty":175.0,"x3":137.50000000000003,"z3":238.15698604072062,"y3":-65.0,"paths":["full"]},{"idx":14,"id":"d_str","t":"String 文本方法","g":1,"tier":2,"parent":10,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"cat 合并、replace 替换、split 切分、match 匹配、slice 截取、length 长度。","q":"请结合实际场景说明：String 文本方法 的核心边界与落地判据是什么？","ev":"地类名称拼接","pts":["cat/replace/split","match/slice/length"],"pre":[10],"next":[],"tx":-310,"ty":-537.3333333333334,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":15,"id":"d_num","t":"Number 数值运算","g":1,"tier":2,"parent":10,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"加减乘除与数学函数、分位数与统计取值，支撑阈值判断与指数代数运算。","q":"请结合实际场景说明：Number 数值运算 的核心边界与落地判据是什么？","ev":"反射率比例因子换算","pts":["add/subtract/multiply/divide","数学函数与分位数"],"pre":[10],"next":[],"tx":-490,"ty":-511.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":16,"id":"d_dict","t":"Dictionary 键值映射","g":1,"tier":2,"parent":11,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"get/set/keys 读写键值对，用于地类编码—名称映射与统计结果取值。","q":"请结合实际场景说明：Dictionary 键值映射 的核心边界与落地判据是什么？","ev":"WorldCover 地类名称表","pts":["get/set/keys","编码映射表"],"pre":[11],"next":[],"tx":-220,"ty":-485.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":17,"id":"d_list","t":"List 序列与映射","g":1,"tier":2,"parent":11,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"repeat/sequence 构造序列，get/slice 取值，map 逐元素加工，支撑年份序列与样本表遍历。","q":"请结合实际场景说明：List 序列与映射 的核心边界与落地判据是什么？","ev":"2019–2025 年份序列","pts":["repeat/sequence","map 遍历"],"pre":[11],"next":[],"tx":-400,"ty":-459.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":18,"id":"d_array","t":"Array 矩阵运算","g":1,"tier":2,"parent":11,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"identity 单位阵、逐元素与矩阵运算，服务于波段数组与统计数组计算。","q":"请结合实际场景说明：Array 矩阵运算 的核心边界与落地判据是什么？","ev":"OTSU 直方图数组","pts":["identity","逐元素/矩阵运算"],"pre":[11],"next":[],"tx":-220,"ty":-433.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":19,"id":"d_geom","t":"Geometry 几何对象","g":1,"tier":2,"parent":12,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"Point/Multipoint/LineString/Polygon/Rectangle 定义点线面研究区，可与矢量边界互转。","q":"请结合实际场景说明：Geometry 几何对象 的核心边界与落地判据是什么？","ev":"梅州嘉应学院周边矩形","pts":["矩形/多边形 ROI","几何缓冲与相交"],"pre":[12],"next":[],"tx":-490,"ty":-407.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":20,"id":"d_fc","t":"Feature 与 FeatureCollection","g":1,"tier":2,"parent":12,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"Feature 挂载属性字段，FeatureCollection 承载采样点与要素表，可导出为矢量结果。","q":"请结合实际场景说明：Feature 与 FeatureCollection 的核心边界与落地判据是什么？","ev":"RF/SVM 训练样本集","pts":["属性字段","分层采样点集"],"pre":[12],"next":[],"tx":-310,"ty":-381.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":21,"id":"d_img","t":"Image 影像对象","g":1,"tier":2,"parent":13,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"select 选波段、updateMask 掩膜、clip 裁剪、波段代数与可视化参数设置。","q":"请结合实际场景说明：Image 影像对象 的核心边界与落地判据是什么？","ev":"去云中值合成影像","pts":["select/mask/clip","波段运算与可视化"],"pre":[13],"next":[31,69],"tx":-400,"ty":-355.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":22,"id":"d_col","t":"ImageCollection 影像集","g":1,"tier":2,"parent":13,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"filterBounds/filterDate/filter 时空与云量过滤，map 逐景加工，median/mosaic 合成。","q":"请结合实际场景说明：ImageCollection 影像集 的核心边界与落地判据是什么？","ev":"S2_SR_HARMONIZED 集合","pts":["时空过滤","map 加工","median/mosaic 合成"],"pre":[13],"next":[60],"tx":-220,"ty":-329.33333333333337,"x3":185.00000000000003,"z3":320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":23,"id":"t_date","t":"时间参数 Date / DateRange","g":2,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · method","def":"Date 与 DateRange 定义起止时间，配合 filterDate/calendarRange 完成同季相选景与长时序切片。","q":"请结合实际场景说明：时间参数 Date / DateRange 的核心边界与落地判据是什么？","ev":"2019–2025 生长季序列","pts":["filterDate","calendarRange 月份","同季相选景"],"pre":[0],"next":[],"tx":-400,"ty":350.0,"x3":-137.49999999999994,"z3":238.15698604072065,"y3":-65.0,"paths":["full"]},{"idx":24,"id":"t_filter","t":"过滤与连接 Filter / Join","g":2,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · method","def":"属性、空间、逻辑过滤器筛选集合；Join 按空间或属性键连接两个影像集/要素集。","q":"请结合实际场景说明：过滤与连接 Filter / Join 的核心边界与落地判据是什么？","ev":"云量 <15% 过滤","pts":["ee.Filter 组合","Join 空间/属性连接"],"pre":[0],"next":[27,28],"tx":-310,"ty":525.0,"x3":-137.49999999999994,"z3":238.15698604072065,"y3":-65.0,"paths":["full"]},{"idx":25,"id":"t_reducer","t":"归约器 Reducer","g":2,"tier":1,"parent":0,"stage":"advanced","stageFull":"advanced","ch":"L2 · method","def":"sum/mean/minMax/histogram/percentile/group 等归约，配合 reduceRegion 完成区域统计、分组面积与趋势检验。","q":"请结合实际场景说明：归约器 Reducer 的核心边界与落地判据是什么？","ev":"各地类 km² 面积统计","pts":["区域统计 reduceRegion","group 分组归约","histogram/percentile"],"pre":[0],"next":[29],"tx":-400,"ty":700.0,"x3":-137.49999999999994,"z3":238.15698604072065,"y3":-65.0,"paths":["full"]},{"idx":26,"id":"t_kernel","t":"卷积核与算法 Kernel / Algorithm","g":2,"tier":1,"parent":0,"stage":"advanced","stageFull":"advanced","ch":"L2 · method","def":"Kernel 卷积核做空间滤波；Classifier/Clusterer/Terrain 等算法完成分类、聚类与地形派生。","q":"请结合实际场景说明：卷积核与算法 Kernel / Algorithm 的核心边界与落地判据是什么？","ev":"7×7 高斯平滑","pts":["ee.Kernel.gaussian","Classifier/Clusterer","ee.Terrain.products"],"pre":[0],"next":[30],"tx":-310,"ty":875.0,"x3":-137.49999999999994,"z3":238.15698604072065,"y3":-65.0,"paths":["full"]},{"idx":27,"id":"t_filterops","t":"过滤算子族","g":2,"tier":2,"parent":24,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"filterBounds 空间范围、filterDate 时间区间、filterMetadata 属性阈值，配合 ee.Filter.and/or/not 组合多条件。","q":"请结合实际场景说明：过滤算子族 的核心边界与落地判据是什么？","ev":"云量<15% 且落在梅州范围","pts":["filterBounds/filterDate","filterMetadata","and/or/not 组合"],"pre":[24],"next":[],"tx":-400,"ty":-303.33333333333337,"x3":-184.99999999999991,"z3":320.42939940024235,"y3":65.0,"paths":["full"]},{"idx":28,"id":"t_joinops","t":"Join 空间/属性连接","g":2,"tier":2,"parent":24,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"saveAll 保留匹配集合、withinDistance 邻域连接，按空间位置或属性键把两份要素集/影像集配对到同一记录。","q":"请结合实际场景说明：Join 空间/属性连接 的核心边界与落地判据是什么？","ev":"两期影像按位置配准","pts":["saveAll 匹配","withinDistance 邻域","键名/投影对齐"],"pre":[24],"next":[],"tx":-220,"ty":-277.33333333333337,"x3":-184.99999999999991,"z3":320.42939940024235,"y3":65.0,"paths":["full"]},{"idx":29,"id":"t_redops","t":"归约算子族","g":2,"tier":2,"parent":25,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"sum/mean/median/first/histogram/percentile 等单量归约，group 分组归约，reduceRegion 限定区域与尺度完成统计。","q":"请结合实际场景说明：归约算子族 的核心边界与落地判据是什么？","ev":"地类面积分组求和","pts":["统计量类型","group 分组","reduceRegion 区域/尺度"],"pre":[25],"next":[],"tx":-490,"ty":-251.33333333333337,"x3":-184.99999999999991,"z3":320.42939940024235,"y3":65.0,"paths":["full"]},{"idx":30,"id":"t_kernelops","t":"邻域与卷积算子","g":2,"tier":2,"parent":26,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"focal_mode/focal_max 等邻域统计，ee.Kernel 高斯/方框卷积，在局部窗口内重算中心像元。","q":"请结合实际场景说明：邻域与卷积算子 的核心边界与落地判据是什么？","ev":"变化图斑孤立点剔除","pts":["focal_mode 众数","focal_max 最大值","Kernel 邻域卷积"],"pre":[26],"next":[],"tx":-220,"ty":-225.33333333333337,"x3":-184.99999999999991,"z3":320.42939940024235,"y3":65.0,"paths":["full"]},{"idx":31,"id":"t_expr","t":"波段代数与表达式","g":2,"tier":2,"parent":21,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"normalizedDifference 归一化反差、image.expression 写多波段表达式、波段 select 与 addBands 组合，完成指数与参数计算。","q":"请结合实际场景说明：波段代数与表达式 的核心边界与落地判据是什么？","ev":"NDVI/MNDWI/NDBI 计算","pts":["normalizedDifference","expression 表达式","addBands 入栈"],"pre":[21],"next":[],"tx":-490,"ty":-199.33333333333337,"x3":-184.99999999999991,"z3":320.42939940024235,"y3":65.0,"paths":["full"]},{"idx":32,"id":"w0","t":"专题 0 · 影像加载与真/假彩色合成","g":3,"tier":1,"parent":0,"stage":"entry","stageFull":"entry","ch":"L2 · scene","def":"定义 ROI → 检索 Sentinel-2 L2A 影像集 → 时空与云量过滤 → 中值合成 → 对比真彩色（B4-B3-B2）与标准假彩色（B8-B4-B3），用 Inspector 探查像元反射率。","q":"请结合实际场景说明：专题 0 · 影像加载与真/假彩色合成 的核心边界与落地判据是什么？","ev":"梅州城区 S2 初探","pts":["三大核心对象","真/假彩色合成","Inspector 像元探查"],"pre":[0],"next":[73],"tx":310,"ty":-1050.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["full"]},{"idx":33,"id":"w1","t":"专题 1 · 数据下载与预处理","g":3,"tier":1,"parent":0,"stage":"foundation","stageFull":"foundation","ch":"L2 · scene","def":"QA_PIXEL 位运算去云与定标 → 多景镶嵌与矢量裁剪 → 高斯卷积滤波 → SRTM 地形因子派生 → 导出 GeoTIFF 至 Drive。","q":"请结合实际场景说明：专题 1 · 数据下载与预处理 的核心边界与落地判据是什么？","ev":"Landsat 8/9 预处理链","pts":["去云定标","镶嵌裁剪","地形因子与导出"],"pre":[0],"next":[57,67,70,74,76,77],"tx":400,"ty":-875.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["gis32"]},{"idx":34,"id":"w2","t":"专题 2 · 土地利用面积与转移矩阵","g":3,"tier":1,"parent":0,"stage":"advanced","stageFull":"advanced","ch":"L2 · scene","def":"调用 ESA WorldCover 与 Dynamic World 开源产品，pixelArea 结合分组归约统计各地类 km²；用 from*100+to 编码构造两期转移矩阵。","q":"请结合实际场景说明：专题 2 · 土地利用面积与转移矩阵 的核心边界与落地判据是什么？","ev":"2020→2025 梅州转移矩阵","pts":["开源土地覆盖产品","分组面积归约","From-To 转移矩阵"],"pre":[0],"next":[58,59],"tx":310,"ty":-700.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["fast","gis32"]},{"idx":35,"id":"w3","t":"专题 3 · 光谱指数与阈值提取","g":3,"tier":1,"parent":0,"stage":"advanced","stageFull":"advanced","ch":"L2 · scene","def":"波段代数构建 NDVI/MNDWI/NDBI，对比人工经验阈值与 OTSU 大津法自适应阈值在水体提取上的差异，并统计水域面积。","q":"请结合实际场景说明：专题 3 · 光谱指数与阈值提取 的核心边界与落地判据是什么？","ev":"梅江水体提取","pts":["归一化指数","人工阈值 vs OTSU","水体面积统计"],"pre":[0],"next":[61,68,75],"tx":400,"ty":-525.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["fast","gis32"]},{"idx":36,"id":"w4","t":"专题 4 · 影像分类：非监督与监督","g":3,"tier":1,"parent":0,"stage":"advanced","stageFull":"advanced","ch":"L2 · scene","def":"同一特征栈上完成 wekaKMeans 非监督聚类，与 RF、SVM 监督分类；分层采样 7:3 划分训练/验证集，输出混淆矩阵、OA/Kappa 与波段重要性。","q":"请结合实际场景说明：专题 4 · 影像分类：非监督与监督 的核心边界与落地判据是什么？","ev":"梅州 5 类地物分类","pts":["K-Means 非监督","RF / SVM 监督","精度评价 OA/Kappa"],"pre":[0],"next":[62,63,66],"tx":310,"ty":-350.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["gis32"]},{"idx":37,"id":"w5","t":"专题 5 · 时序分析与变化检测","g":3,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"构建 2019–2025 生长季最大 NDVI 序列，Theil-Sen + Mann-Kendall 识别变绿/退化趋势；同季相 CVA 叠加 ΔNDVI 提取真实变化图斑并统计公顷。","q":"请结合实际场景说明：专题 5 · 时序分析与变化检测 的核心边界与落地判据是什么？","ev":"2021→2025 梅州变化图斑","pts":["Sen+MK 趋势检验","CVA 变化矢量","同季相抑制伪变化"],"pre":[0],"next":[71,72,78,79],"tx":400,"ty":-175.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["fast","gis32"]},{"idx":38,"id":"w6","t":"专题 6 · 地表参数反演 FVC 与 LST","g":3,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"像元二分模型由 NDVI 5%/95% 端元反演 FVC；按 ε=0.004·FVC+0.986 估算比辐射率，由 ST_B10 反演夏季 LST(℃)，做热岛分级与 NDVI-LST 负相关诊断。","q":"请结合实际场景说明：专题 6 · 地表参数反演 FVC 与 LST 的核心边界与落地判据是什么？","ev":"梅州夏季热岛格局","pts":["像元二分 FVC","比辐射率 ε","LST 地表温度反演"],"pre":[0],"next":[64,65],"tx":310,"ty":0.0,"x3":-275.0,"z3":3.3677786976552216e-14,"y3":-65.0,"paths":["fast","gis32"]},{"idx":39,"id":"x_suhi","t":"城市热岛 SUHI 综合分析","g":4,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"城乡温度对比与热岛强度 SUHII 计算，四季城区/郊区温差梯度，NDVI–LST 负相关散点与不同下垫面夏季平均 LST 统计。","q":"请结合实际场景说明：城市热岛 SUHI 综合分析 的核心边界与落地判据是什么？","ev":"梅州主城区 2018–2024 夏季 LST","pts":["SUHII 热岛强度","城乡梯度对比","下垫面温度分组"],"pre":[0],"next":[44,45],"tx":400,"ty":175.0,"x3":-137.5000000000001,"z3":-238.1569860407206,"y3":-65.0,"paths":["fast"]},{"idx":40,"id":"x_lulc","t":"LULC 卷帘对比与一致性评估","g":4,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"多源土地利用产品高性能卷帘联动，六大地类面积定量对比与两期一致性评估，识别地类转换与误差。","q":"请结合实际场景说明：LULC 卷帘对比与一致性评估 的核心边界与落地判据是什么？","ev":"梅州多源 LULC 卷帘","pts":["卷帘联动","六类面积对比","一致性评估"],"pre":[0],"next":[46,47],"tx":310,"ty":350.0,"x3":-137.5000000000001,"z3":-238.1569860407206,"y3":-65.0,"paths":["fast"]},{"idx":41,"id":"x_build","t":"建筑物时序扩张监测","g":4,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"LandTrendr 缨帽亮度（TCB）Gain 提取建筑像元时序跃升，逐年统计核心区扩张面积（ha），输出像元 TCB 跃升曲线。","q":"请结合实际场景说明：建筑物时序扩张监测 的核心边界与落地判据是什么？","ev":"梅州核心区 2011–2025 建筑扩张","pts":["LandTrendr 变化轨迹","TCB Gain 亮度跃升","逐年扩张面积"],"pre":[0],"next":[48,49],"tx":400,"ty":525.0,"x3":-137.5000000000001,"z3":-238.1569860407206,"y3":-65.0,"paths":["fast"]},{"idx":42,"id":"x_fallow","t":"撂荒耕地提取与地形特征","g":4,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"面向低山丘陵地貌，结合光谱指数、时序物候与地形因子识别撂荒耕地，叠加坡度/坡向等地形约束分析分布。","q":"请结合实际场景说明：撂荒耕地提取与地形特征 的核心边界与落地判据是什么？","ev":"梅州撂荒耕地提取","pts":["撂荒耕地识别","丘陵地形约束","时序—地形协同"],"pre":[0],"next":[50,51],"tx":310,"ty":700.0,"x3":-137.5000000000001,"z3":-238.1569860407206,"y3":-65.0,"paths":["fast"]},{"idx":43,"id":"x_ca","t":"CA 城市扩张多情景预测","g":4,"tier":1,"parent":0,"stage":"delivery","stageFull":"delivery","ch":"L2 · scene","def":"元胞自动机（CA）模拟历史与多情景建成区扩张，对比 BAU 自然发展与 ECP 生态保护情景 2030/2035 建成区面积与生态代价（ha）。","q":"请结合实际场景说明：CA 城市扩张多情景预测 的核心边界与落地判据是什么？","ev":"梅州 2017–2035 扩张模拟","pts":["CA 元胞自动机","BAU / ECP 情景","2030/2035 预测"],"pre":[0],"next":[52,53],"tx":400,"ty":875.0,"x3":-137.5000000000001,"z3":-238.1569860407206,"y3":-65.0,"paths":["fast"]},{"idx":44,"id":"x_suhi_formula","t":"热红外定标与盆地热岛机理","g":4,"tier":2,"parent":39,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"ST_B10 按 0.00341802·DN+149.0−273.15 转 ℃，叠加 0<LST<65 过滤云边低温噪点；梅州河谷盆地地形闭塞、散热慢，加剧城区集聚增温。","q":"请结合实际场景说明：热红外定标与盆地热岛机理 的核心边界与落地判据是什么？","ev":"梅州夏季 LST 过滤","pts":["ST_B10 定标公式","LST 范围过滤","河谷盆地散热机理"],"pre":[39],"next":[],"tx":490,"ty":-173.33333333333337,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":45,"id":"x_suhi_ref","t":"同海拔参照与均值-标准差 5 级模型","g":4,"tier":2,"parent":39,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"以 DEM<250m 控制海拔红线做城乡同海拔参照；按 LST 均值与标准差分 5 级热岛区，并用 UTFVI 评估生态舒适度。","q":"请结合实际场景说明：同海拔参照与均值-标准差 5 级模型 的核心边界与落地判据是什么？","ev":"梅州热岛分级图","pts":["DEM<250m 海拔红线","均值-标准差 5 级","UTFVI 生态舒适度"],"pre":[39],"next":[],"tx":310,"ty":-147.33333333333337,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":46,"id":"x_lulc_prod","t":"四套覆盖产品差异与混合像元","g":4,"tier":2,"parent":40,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"不同产品在传感器、分辨率、时序长度与分类体系上有差异；梅州狭长河谷破碎梯田中混合像元显著，细小农田与河道易被吞并。","q":"请结合实际场景说明：四套覆盖产品差异与混合像元 的核心边界与落地判据是什么？","ev":"ESA / Dynamic World 对照","pts":["产品分辨率/时序差异","混合像元效应","破碎丘陵选型"],"pre":[40],"next":[],"tx":400,"ty":-121.33333333333337,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":47,"id":"x_lulc_remap","t":"LC6 语义重映射与一致率","g":4,"tier":2,"parent":40,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"把四套异构分类体系统一重映射到梅州 6 大类（LC6），计算空间一致率，用洋红标记分歧热点像元。","q":"请结合实际场景说明：LC6 语义重映射与一致率 的核心边界与落地判据是什么？","ev":"梅州 LULC 分歧图","pts":["异构编码→LC6","空间一致率","洋红分歧热点"],"pre":[40],"next":[],"tx":220,"ty":-95.33333333333337,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":48,"id":"x_build_ltr","t":"LandTrendr 光谱-时间折点分割","g":4,"tier":2,"parent":41,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"LandTrendr 把逐年光谱轨迹分段拟合，识别折点与跃升；建筑硬化使 −TCB 发生不可逆阶梯式正向抬升，据此提取扩张像元。","q":"请结合实际场景说明：LandTrendr 光谱-时间折点分割 的核心边界与落地判据是什么？","ev":"2012 跃迁轨迹复盘","pts":["年际轨迹分段","折点拟合","−TCB 正向跃升范式"],"pre":[41],"next":[],"tx":490,"ty":-69.33333333333337,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":49,"id":"x_build_gate","t":"三道去伪过滤门","g":4,"tier":2,"parent":41,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"第一道施工周期/preval 与阴影排除；第二道梅江水体 30m 缓冲（JRC 水频率>15%+WorldCover 水体+focal_max）；第三道末期低植被门（末期 NDVI<0.3）。","q":"请结合实际场景说明：三道去伪过滤门 的核心边界与落地判据是什么？","ev":"梅州三道去伪流程","pts":["周期/阴影门","水体缓冲门","末期低植被门"],"pre":[41],"next":[],"tx":310,"ty":-43.333333333333364,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":50,"id":"x_fallow_pheno","t":"双季稻物候决策树","g":4,"tier":2,"parent":42,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"用双季稻物候振幅、时序标准差与裸土 BSI，连续两年交集区分耕种双季稻与常绿杂草撂荒地；方案 B 走光学+SAR 随机森林六态滑窗。","q":"请结合实际场景说明：双季稻物候决策树 的核心边界与落地判据是什么？","ev":"梅州双季稻物候曲线","pts":["物候振幅/标准差","裸土 BSI 两年交集","光学+SAR 六态滑窗"],"pre":[42],"next":[],"tx":400,"ty":-17.333333333333364,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":51,"id":"x_fallow_terrain","t":"地形位指数 T 与分布指数 P","g":4,"tier":2,"parent":42,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"地形位 T=ln[(E/Ē+1)(S/S̄+1)] 耦合高程与坡度，按 20/40/60/80 分位分 1–5 级；分布指数 P>1 表示地类在该地形位优势集聚。","q":"请结合实际场景说明：地形位指数 T 与分布指数 P 的核心边界与落地判据是什么？","ev":"梅州地形位分级柱图","pts":["T 高程坡度耦合","分位数分级","P>1 优势集聚"],"pre":[42],"next":[],"tx":220,"ty":8.666666666666636,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":52,"id":"x_ca_factor","t":"CA 四因子耦合 P=pg×pn×pc×pr","g":4,"tier":2,"parent":43,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"元胞转换概率 P=pg×pn×pc×pr：土地适宜性、邻域密度、约束条件与随机扰动耦合；6 维驱动因子全部内置，零外部私有资产。","q":"请结合实际场景说明：CA 四因子耦合 P=pg×pn×pc×pr 的核心边界与落地判据是什么？","ev":"6 维内置驱动因子","pts":["pg 适宜性","pn 邻域","pc 约束","pr 随机扰动"],"pre":[43],"next":[],"tx":490,"ty":34.666666666666636,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":53,"id":"x_ca_loop","t":"率定—验证—多情景闭环","g":4,"tier":2,"parent":43,"stage":"delivery","stageFull":"delivery","ch":"L3 · method","def":"2017–2020 率定参数，2020–2023 用 Kappa/FoM 验证精度，再推演 2030/2035 BAU 自然发展与 ECP 生态耕保情景。","q":"请结合实际场景说明：率定—验证—多情景闭环 的核心边界与落地判据是什么？","ev":"2017–2035 梅州模拟","pts":["历史率定","Kappa/FoM 验证","BAU/ECP 双情景"],"pre":[43],"next":[],"tx":310,"ty":60.666666666666636,"x3":-185.00000000000017,"z3":-320.42939940024223,"y3":65.0,"paths":["fast"]},{"idx":54,"id":"m_learn","t":"GEE 学习路径与调试纪律","g":5,"tier":1,"parent":0,"stage":"entry","stageFull":"entry","ch":"L2 · concept","def":"按“平台认知 → 数据类型 → 算子 → 专题方法 → 综合实战”递进；脚本先跑通梅州免 Asset 样例，控制台图表可导出 PNG/CSV 回填报告，记录截图与报错留痕。","q":"请结合实际场景说明：GEE 学习路径与调试纪律 的核心边界与落地判据是什么？","ev":"专题截图清单勾选","pts":["递进学习路径","样例先行防超时","证据留痕与导出"],"pre":[0],"next":[55,56],"tx":310,"ty":1050.0,"x3":137.50000000000003,"z3":-238.15698604072062,"y3":-65.0,"paths":["full"]},{"idx":55,"id":"m_pitfall","t":"高频失分点与防超时纪律","g":5,"tier":2,"parent":54,"stage":"foundation","stageFull":"foundation","ch":"L3 · method","def":"先小框调参、降 tileScale/计算尺度、避免 getInfo 阻塞、分批导出；对照课程十项高频失分点逐项自查。","q":"请结合实际场景说明：高频失分点与防超时纪律 的核心边界与落地判据是什么？","ev":"十项失分点速查表","pts":["小框先行","降尺度/tileScale","避免 getInfo 阻塞"],"pre":[54],"next":[],"tx":400,"ty":86.66666666666663,"x3":185.00000000000003,"z3":-320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":56,"id":"m_workflow","t":"小框调参 → toAsset 离线全境工作流","g":5,"tier":2,"parent":54,"stage":"advanced","stageFull":"advanced","ch":"L3 · method","def":"样本与因子先在小范围验证调参，固化为 Asset 后再跑全境；中间结果落盘复用，避免每帧重复计算。","q":"请结合实际场景说明：小框调参 → toAsset 离线全境工作流 的核心边界与落地判据是什么？","ev":"梅州全境防超时流程","pts":["小框验证","toAsset 固化","中间结果复用"],"pre":[54],"next":[],"tx":220,"ty":112.66666666666663,"x3":185.00000000000003,"z3":-320.4293994002423,"y3":65.0,"paths":["full"]},{"idx":57,"id":"c_cloud","t":"QA_PIXEL 位运算去云","g":3,"tier":3,"parent":33,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"按 QA_PIXEL 指定位（扩张云/卷云/云/云影）bitwiseAnd 掩膜，光学波段按 0.0000275·DN−0.2 定标。","q":"请结合实际场景说明：QA_PIXEL 位运算去云 的核心边界与落地判据是什么？","ev":"Landsat C2 L2 去云函数","pts":["位运算掩膜","光学定标公式"],"pre":[33],"next":[],"tx":490,"ty":-693.3333333333334,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":58,"id":"c_area","t":"pixelArea 面积归约","g":3,"tier":3,"parent":34,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"ee.Image.pixelArea() 除以 1e6 得 km²，配合 Reducer.sum().group 按地类分组统计面积。","q":"请结合实际场景说明：pixelArea 面积归约 的核心边界与落地判据是什么？","ev":"WorldCover 地类面积柱图","pts":["pixelArea 换算","group 分组求和"],"pre":[34],"next":[],"tx":220,"ty":-667.3333333333334,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":59,"id":"c_transfer","t":"转移矩阵编码法","g":3,"tier":3,"parent":34,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"编码 code=fromClass·100+toClass，一次分组统计提取任意两期转出/转入流向（如 406=耕地→建设）。","q":"请结合实际场景说明：转移矩阵编码法 的核心边界与落地判据是什么？","ev":"106 林→建、406 耕→建","pts":["from·100+to 编码","转出/转入流向"],"pre":[34],"next":[],"tx":400,"ty":-641.3333333333334,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":60,"id":"d_mosaic","t":"集合聚合合成","g":1,"tier":3,"parent":22,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"median 中值合成、mosaic 顺序叠合、qualityMosaic 按质量波段优选、reduce 逐像元归约，把多景影像集压成一张分析影像。","q":"请结合实际场景说明：集合聚合合成 的核心边界与落地判据是什么？","ev":"多年生长季最大 NDVI 合成","pts":["median 中值合成","mosaic 叠合","qualityMosaic 优选"],"pre":[22],"next":[],"tx":-310,"ty":-615.3333333333334,"x3":232.50000000000006,"z3":402.7018127597639,"y3":195.0,"paths":["full"]},{"idx":61,"id":"c_index","t":"归一化指数构建","g":3,"tier":3,"parent":35,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"normalizedDifference 取两波段反差放大信噪比：NDVI(NIR,R)、MNDWI(Green,SWIR)、NDBI(SWIR,NIR)。","q":"请结合实际场景说明：归一化指数构建 的核心边界与落地判据是什么？","ev":"植被/水体/建筑指数","pts":["NDVI/MNDWI/NDBI","波段反差"],"pre":[35],"next":[],"tx":490,"ty":-589.3333333333334,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":62,"id":"c_sample","t":"分层采样与样本划分","g":3,"tier":3,"parent":36,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"stratifiedSample 按地类分层取点，randomColumn 按 7:3 划分训练/验证集，空间独立划分防过拟合。","q":"请结合实际场景说明：分层采样与样本划分 的核心边界与落地判据是什么？","ev":"180 点五类样本","pts":["stratifiedSample","7:3 训练/验证","防过拟合"],"pre":[36],"next":[],"tx":220,"ty":-563.3333333333334,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":63,"id":"c_acc","t":"混淆矩阵与精度评价","g":3,"tier":3,"parent":36,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"errorMatrix 生成混淆矩阵，accuracy 得 OA、kappa 得 Kappa，并绘制算法精度对比图。","q":"请结合实际场景说明：混淆矩阵与精度评价 的核心边界与落地判据是什么？","ev":"RF vs SVM 精度柱图","pts":["混淆矩阵","OA / Kappa","精度对比绘图"],"pre":[36],"next":[],"tx":400,"ty":-537.3333333333334,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":64,"id":"c_fvc","t":"像元二分 FVC 反演","g":3,"tier":3,"parent":38,"stage":"delivery","stageFull":"delivery","ch":"L4 · method","def":"取 NDVI 5%/95% 分位数为裸土/植被端元，FVC=(NDVI−soil)/(veg−soil)，clamp 到 [0,1] 后五级分级。","q":"请结合实际场景说明：像元二分 FVC 反演 的核心边界与落地判据是什么？","ev":"梅州植被覆盖度","pts":["5%/95% 端元","FVC 公式","五级覆盖分级"],"pre":[38],"next":[],"tx":220,"ty":-511.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":65,"id":"c_lst","t":"比辐射率与 LST 反演","g":3,"tier":3,"parent":38,"stage":"delivery","stageFull":"delivery","ch":"L4 · method","def":"由 FVC 估算 ε=0.004·FVC+0.986；ST_B10 按 0.00341802·DN+149.0−273.15 转为 ℃；LST 不等于气象站 2m 气温。","q":"请结合实际场景说明：比辐射率与 LST 反演 的核心边界与落地判据是什么？","ev":"夏季 LST 热岛图","pts":["比辐射率 ε","ST_B10 定标","LST 与气温区别"],"pre":[38],"next":[],"tx":400,"ty":-485.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":66,"id":"c_rf","t":"随机森林 Bagging 投票","g":3,"tier":3,"parent":36,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"多棵决策树 bootstrap 抽样训练，投票决定类别；树数与每次分裂特征数可调，输出波段重要性。","q":"请结合实际场景说明：随机森林 Bagging 投票 的核心边界与落地判据是什么？","ev":"梅州 5 类 RF 分类","pts":["决策树 Bagging","多树投票","波段重要性"],"pre":[36],"next":[],"tx":220,"ty":-459.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":67,"id":"c_calib","t":"反射率/辐射定标","g":3,"tier":3,"parent":33,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"光学波段按 DN×0.0000275−0.2 转地表反射率，并用 clamp 截断越界值；热红外按专用系数转亮度/温度。","q":"请结合实际场景说明：反射率/辐射定标 的核心边界与落地判据是什么？","ev":"Landsat C2 L2 定标","pts":["DN 反射率缩放因子","clamp 截断","传感器系数核对"],"pre":[33],"next":[],"tx":490,"ty":-433.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":68,"id":"c_indexlist","t":"NDVI/MNDWI/NDBI 物理反差","g":3,"tier":3,"parent":35,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"植被近红外高、红光低故 NDVI 为正；水体绿光较高、短波红外强吸收故 MNDWI 为正；建筑短波红外高于近红外故 NDBI 为正。","q":"请结合实际场景说明：NDVI/MNDWI/NDBI 物理反差 的核心边界与落地判据是什么？","ev":"三指数假彩色叠加","pts":["植被 NIR/R","水体 Green/SWIR","建筑 SWIR/NIR"],"pre":[35],"next":[],"tx":310,"ty":-407.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":69,"id":"d_band","t":"波段与影像元数据","g":1,"tier":3,"parent":21,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"Image 由若干命名波段组成，影像自带 properties（时间、云量、传感器）等元数据，波段名与属性字段是运算和过滤的键。","q":"请结合实际场景说明：波段与影像元数据 的核心边界与落地判据是什么？","ev":"S2 B2/B3/B4/B8 波段","pts":["波段名清单","properties 元数据","字段名核对"],"pre":[21],"next":[],"tx":-310,"ty":-381.33333333333337,"x3":232.50000000000006,"z3":402.7018127597639,"y3":195.0,"paths":["full"]},{"idx":70,"id":"c_terrain","t":"SRTM 地形因子派生","g":3,"tier":3,"parent":33,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"ee.Terrain.products 由 DEM 派生坡度、坡向、山体阴影，并做坡度分级与高程直方图统计。","q":"请结合实际场景说明：SRTM 地形因子派生 的核心边界与落地判据是什么？","ev":"梅州丘陵地形","pts":["坡度/坡向/阴影","坡度分级","高程直方图"],"pre":[33],"next":[],"tx":310,"ty":-355.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":71,"id":"c_senmk","t":"Theil-Sen 与 MK 趋势检验","g":3,"tier":3,"parent":37,"stage":"delivery","stageFull":"delivery","ch":"L4 · method","def":"sensSlope 取两两斜率中位数抗异常值，kendallsCorrelation 做非参数显著性检验；输入第 0 波段为自变量时间、第 1 波段为因变量。","q":"请结合实际场景说明：Theil-Sen 与 MK 趋势检验 的核心边界与落地判据是什么？","ev":"2019–2025 NDVI 斜率图","pts":["sensSlope 稳健斜率","MK 显著性 p<0.05","波段顺序约束"],"pre":[37],"next":[],"tx":490,"ty":-329.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":72,"id":"c_cva","t":"CVA 变化矢量分析","g":3,"tier":3,"parent":37,"stage":"delivery","stageFull":"delivery","ch":"L4 · method","def":"多波段差值平方和开方得变化模长，叠加同季相 ΔNDVI 判别流失/扩张，focal_mode 去孤立噪点。","q":"请结合实际场景说明：CVA 变化矢量分析 的核心边界与落地判据是什么？","ev":"2021→2025 变化图斑","pts":["光谱模长 CVA","ΔNDVI 约束","众数滤波去噪"],"pre":[37],"next":[],"tx":310,"ty":-303.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":73,"id":"c_combo","t":"真彩色/标准假彩色波段组合","g":3,"tier":3,"parent":32,"stage":"entry","stageFull":"entry","ch":"L4 · method","def":"真彩色 R-G-B 取 B4-B3-B2 贴近人眼；标准假彩色用近红外 B8 配红 B4、绿 B3，植被在近红外强反射而呈醒目色调。","q":"请结合实际场景说明：真彩色/标准假彩色波段组合 的核心边界与落地判据是什么？","ev":"S2 真假彩色对照","pts":["B4-B3-B2 真彩色","B8-B4-B3 假彩色","近红外植被敏感"],"pre":[32],"next":[],"tx":400,"ty":-277.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["full"]},{"idx":74,"id":"c_export","t":"结果导出至 Drive","g":3,"tier":3,"parent":33,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"Export.image.toDrive 指定波段、区域、尺度、投影与 maxPixels，把预处理栅格导出为 GeoTIFF。","q":"请结合实际场景说明：结果导出至 Drive 的核心边界与落地判据是什么？","ev":"Meizhou_L8_Clean_2024","pts":["Export.image.toDrive","尺度/投影/区域"],"pre":[33],"next":[],"tx":310,"ty":-251.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":75,"id":"c_otsu","t":"OTSU 自适应阈值","g":3,"tier":3,"parent":35,"stage":"advanced","stageFull":"advanced","ch":"L4 · method","def":"遍历直方图寻找类间方差最大的分割阈值 T*，摆脱人工经验拍参；单峰直方图时阈值可能偏移。","q":"请结合实际场景说明：OTSU 自适应阈值 的核心边界与落地判据是什么？","ev":"MNDWI 水体阈值 T*","pts":["最大类间方差","直方图分箱","双峰适用性"],"pre":[35],"next":[],"tx":490,"ty":-225.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":76,"id":"c_filter","t":"高斯卷积滤波","g":3,"tier":3,"parent":33,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"ee.Kernel.gaussian 设定半径与 sigma，convolve 平滑高频噪点，权衡去噪与边缘模糊。","q":"请结合实际场景说明：高斯卷积滤波 的核心边界与落地判据是什么？","ev":"7×7 高斯平滑对比","pts":["gaussian 核半径/sigma","去噪—边缘权衡"],"pre":[33],"next":[],"tx":310,"ty":-199.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":77,"id":"c_mosaic","t":"中值镶嵌与矢量裁剪","g":3,"tier":3,"parent":33,"stage":"foundation","stageFull":"foundation","ch":"L4 · method","def":"多景影像先 median 合成压掉单景全云 null，再用 ROI 几何 clip 到研究边界；镶嵌保证无缝，裁剪限定分析范围。","q":"请结合实际场景说明：中值镶嵌与矢量裁剪 的核心边界与落地判据是什么？","ev":"梅州 ROI 镶嵌裁剪","pts":["median 抗云合成","clip 边界裁剪","无缝镶嵌"],"pre":[33],"next":[],"tx":490,"ty":-173.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":78,"id":"c_sen","t":"Theil-Sen 稳健斜率","g":3,"tier":3,"parent":37,"stage":"delivery","stageFull":"delivery","ch":"L4 · method","def":"取所有年份两两配对斜率的中位数估计趋势，对单年云噪与离群值不敏感，比普通最小二乘更稳健。","q":"请结合实际场景说明：Theil-Sen 稳健斜率 的核心边界与落地判据是什么？","ev":"2019–2025 NDVI 斜率","pts":["配对斜率中位数","抗离群","稳健趋势"],"pre":[37],"next":[],"tx":310,"ty":-147.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]},{"idx":79,"id":"c_mk","t":"Mann-Kendall 非参数显著性","g":3,"tier":3,"parent":37,"stage":"delivery","stageFull":"delivery","ch":"L4 · method","def":"用秩相关判断趋势是否通过显著性检验（p<0.05），不要求序列正态分布，适合遥感时序这种偏态序列。","q":"请结合实际场景说明：Mann-Kendall 非参数显著性 的核心边界与落地判据是什么？","ev":"MK 显著性空间图","pts":["秩相关检验","p<0.05","非参数不要求正态"],"pre":[37],"next":[],"tx":490,"ty":-121.33333333333337,"x3":-465.0,"z3":5.694607616035192e-14,"y3":195.0,"paths":["gis32"]}],"crossLinks":[{"a":0,"b":1,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 认识 GEE 平台（contains）"},{"a":0,"b":2,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 图形用户界面 GUI（contains）"},{"a":0,"b":3,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 应用编程接口 API（contains）"},{"a":0,"b":10,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 标量：String / Number（contains）"},{"a":0,"b":11,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 容器：Dictionary / List / Array（contains）"},{"a":0,"b":12,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 矢量：Geometry / Feature / FeatureCollection（contains）"},{"a":0,"b":13,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 栅格：Image / ImageCollection（contains）"},{"a":0,"b":23,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 时间参数 Date / DateRange（contains）"},{"a":0,"b":24,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 过滤与连接 Filter / Join（contains）"},{"a":0,"b":25,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 归约器 Reducer（contains）"},{"a":0,"b":26,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 卷积核与算法 Kernel / Algorithm（contains）"},{"a":0,"b":31,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 波段代数与表达式（contains）"},{"a":0,"b":32,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 0 · 影像加载与真/假彩色合成（contains）"},{"a":0,"b":33,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 1 · 数据下载与预处理（contains）"},{"a":0,"b":34,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 2 · 土地利用面积与转移矩阵（contains）"},{"a":0,"b":35,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 3 · 光谱指数与阈值提取（contains）"},{"a":0,"b":36,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 4 · 影像分类：非监督与监督（contains）"},{"a":0,"b":37,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 5 · 时序分析与变化检测（contains）"},{"a":0,"b":38,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 专题 6 · 地表参数反演 FVC 与 LST（contains）"},{"a":0,"b":39,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 城市热岛 SUHI 综合分析（contains）"},{"a":0,"b":40,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → LULC 卷帘对比与一致性评估（contains）"},{"a":0,"b":41,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 建筑物时序扩张监测（contains）"},{"a":0,"b":42,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → 撂荒耕地提取与地形特征（contains）"},{"a":0,"b":43,"type":"flow","desc":"GEE 遥感智能云计算知识体系 → CA 城市扩张多情景预测（contains）"}]}</script>
+<script>
+(function(){
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("tree-data").textContent);
+  const GROUPS = DATA.groups;
+  const NODES = DATA.nodes;
+  const CROSS = DATA.crossLinks;
+  const TOTAL = NODES.length;
+
+  const STORAGE_LIT = "iron_triangle_v3_lit_ids";
+  const STORAGE_EV = "iron_triangle_v3_ev_checks";
+  const STORAGE_THEME = "iron_triangle_v3_theme";
+
+  // Safe localStorage wrapper
+  function lsGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+  }
+
+  // State
+  let theme = lsGet(STORAGE_THEME, "dark");
+  if (theme !== "light" && theme !== "dark") theme = "dark";
+  let viewMode = "tree"; // 'tree' | '3d' | 'matrix'
+  const activeGroups = new Set([0, 1, 2, 3]);
+  let stageFilter = "all";
+  let litFilter = "all";
+  let pathFilter = null; // null | 'full' | 'gis32' | 'fast'
+  let searchKw = "";
+  let showCross = true;
+  let showLabels = true;
+
+  let litSet = new Set(lsGet(STORAGE_LIT, []));
+  let evChecks = lsGet(STORAGE_EV, {}); // { nodeId: [bool, ...] }
+
+  let selected = -1;
+  let hovered = -1;
+  const historyStack = [];
+  const ripples = []; // { idx, t0, color }
+
+  // Camera state for 2D Tree
+  let camX = 0, camY = 15, camZoom = 0.86;
+  let targetCamX = null, targetCamY = null, targetCamZoom = null;
+
+  // Camera state for 3D Constellation
+  let rotY = 0.45, tilt = -0.22, zoom3d = 1.0, autoSpin = 0.00022;
+
+  // Canvas setup
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+  let VW = 0, VH = 0, DPR = 1;
+  const P = new Float32Array(TOTAL * 3); // sx, sy, scale/depth
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.parentElement.getBoundingClientRect();
+    VW = r.width; VH = r.height;
+    cv.width = VW * DPR; cv.height = VH * DPR;
+  }
+
+  // Helpers
+  function gColor(g) { return theme === "dark" ? GROUPS[g].dark : GROUPS[g].light; }
+  function hexToRgb(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function isLit(idx) { return litSet.has(NODES[idx].id); }
+  function isReady(idx) {
+    if (isLit(idx)) return false;
+    const pre = NODES[idx].pre;
+    return pre.length === 0 || pre.every(p => isLit(p));
+  }
+  function nodeMatchesFilters(n) {
+    if (!activeGroups.has(n.g)) return false;
+    if (stageFilter !== "all" && n.stage !== stageFilter) return false;
+    if (litFilter === "lit" && !isLit(n.idx)) return false;
+    if (litFilter === "ready" && !isReady(n.idx)) return false;
+    if (litFilter === "unlit" && isLit(n.idx)) return false;
+    if (pathFilter && !n.paths.includes(pathFilter)) return false;
+    return true;
+  }
+  function nodeMatchesSearch(n, kw) {
+    if (!kw) return true;
+    const q = kw.toLowerCase();
+    return n.t.toLowerCase().includes(q) ||
+           n.ch.toLowerCase().includes(q) ||
+           n.def.toLowerCase().includes(q) ||
+           n.q.toLowerCase().includes(q) ||
+           n.ev.some(e => e.toLowerCase().includes(q));
+  }
+
+  function getLineage(idx) {
+    const preSet = new Set([idx]);
+    const q = [idx];
+    while (q.length) {
+      const u = q.shift();
+      for (const p of NODES[u].pre) {
+        if (!preSet.has(p)) { preSet.add(p); q.push(p); }
+      }
+    }
+    const nextSet = new Set();
+    for (const nx of NODES[idx].next) nextSet.add(nx);
+    return { preSet, nextSet };
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("on"), 2400);
+  }
+
+  // Theme
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️ 明亮" : "🌙 暗黑";
+    lsSet(STORAGE_THEME, theme);
+    renderDomainList();
+    if (selected >= 0) renderInspector(selected);
+    if (viewMode === "matrix") renderMatrix();
+  }
+
+  // Progress & Rank
+  function getRank(pct) {
+    if (pct >= 95) return "知识体系大师";
+    if (pct >= 70) return "知识构建者";
+    if (pct >= 42) return "知识实践者";
+    if (pct >= 18) return "知识探索者";
+    return "知识探索者";
+  }
+
+  function updateProgressUI() {
+    const cnt = litSet.size;
+    const pct = Math.round((cnt / TOTAL) * 100);
+    document.getElementById("progNum").textContent = `${cnt} / ${TOTAL} 已点亮`;
+    document.getElementById("progRank").textContent = getRank(pct);
+    const circ = 69.1;
+    document.getElementById("ringArc").style.strokeDashoffset = (circ * (1 - cnt / TOTAL)).toFixed(1);
+    renderDomainList();
+    renderNextRecommendations();
+    if (viewMode === "matrix") renderMatrix();
+  }
+
+  function toggleLightNode(idx, forceState) {
+    const n = NODES[idx];
+    const willLight = (typeof forceState === "boolean") ? forceState : !litSet.has(n.id);
+    if (willLight) {
+      litSet.add(n.id);
+      ripples.push({ idx, t0: performance.now(), color: gColor(n.g) });
+      // Auto-check all evidence items
+      evChecks[n.id] = n.ev.map(() => true);
+      showToast(`✨ 已点亮「${n.t}」`);
+    } else {
+      litSet.delete(n.id);
+      evChecks[n.id] = n.ev.map(() => false);
+      showToast(`已取消点亮「${n.t}」`);
+    }
+    lsSet(STORAGE_LIT, [...litSet]);
+    lsSet(STORAGE_EV, evChecks);
+    updateProgressUI();
+    if (selected === idx) renderInspector(idx);
+  }
+
+  function lightPrereqChain(idx) {
+    const { preSet } = getLineage(idx);
+    let added = 0;
+    preSet.forEach(i => {
+      if (!litSet.has(NODES[i].id)) {
+        litSet.add(NODES[i].id);
+        evChecks[NODES[i].id] = NODES[i].ev.map(() => true);
+        ripples.push({ idx: i, t0: performance.now() + added * 60, color: gColor(NODES[i].g) });
+        added++;
+      }
+    });
+    lsSet(STORAGE_LIT, [...litSet]);
+    lsSet(STORAGE_EV, evChecks);
+    updateProgressUI();
+    renderInspector(idx);
+    showToast(`🌟 已一键点亮前置链（新增 ${added} 颗节点）`);
+  }
+
+  // Projection
+  function projectNodes() {
+    const sbOpen = !document.getElementById("sidebar").classList.contains("collapsed");
+    const insOpen = document.getElementById("inspector").classList.contains("on");
+    const leftPad = (sbOpen && VW > 900) ? 140 : 0;
+    const rightPad = (insOpen && VW > 900) ? -170 : 0;
+    const cx = VW * 0.5 + (leftPad + rightPad) * 0.5;
+    const cy = VH * 0.52;
+
+    if (viewMode === "tree") {
+      const baseScale = Math.min((VW - 120) / 1480, (VH - 100) / 960);
+      const sc = baseScale * camZoom;
+      for (let i = 0; i < TOTAL; i++) {
+        const n = NODES[i];
+        P[i * 3] = cx + (n.tx + camX) * sc;
+        P[i * 3 + 1] = cy + (n.ty + camY) * sc;
+        P[i * 3 + 2] = sc;
+      }
+    } else {
+      const cyr = Math.cos(rotY), syr = Math.sin(rotY);
+      const ctr = Math.cos(tilt), str = Math.sin(tilt);
+      const sc = Math.min(VW / 1150, VH / 980) * zoom3d;
+      const FOV = 1200;
+      for (let i = 0; i < TOTAL; i++) {
+        const n = NODES[i];
+        const x1 = n.x3 * cyr + n.z3 * syr;
+        const z1 = -n.x3 * syr + n.z3 * cyr;
+        const y1 = n.y3;
+        const y2 = y1 * ctr - z1 * str;
+        const z2 = y1 * str + z1 * ctr;
+        const pf = FOV / (FOV + z2 * sc * 1.45);
+        P[i * 3] = cx + x1 * sc * pf;
+        P[i * 3 + 1] = cy - y2 * sc * pf;
+        P[i * 3 + 2] = pf;
+      }
+    }
+  }
+
+  function nodeRadius(i) {
+    const t = NODES[i].tier;
+    const base = t === 0 ? 18 : t === 1 ? 13.5 : t === 2 ? 9.5 : 6.8;
+    const sc = viewMode === "tree" ? Math.max(0.75, Math.min(1.5, camZoom)) : Math.max(0.65, P[i * 3 + 2] * zoom3d);
+    return base * sc;
+  }
+
+  // Canvas Drawing
+  function drawScene(now) {
+    if (viewMode === "matrix") return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, VW, VH);
+
+    // Subtle botanical/architectural grid in tree mode
+    if (viewMode === "tree") {
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--canvas-grid");
+      ctx.lineWidth = 1;
+      const step = 48 * Math.max(0.6, Math.min(1.4, camZoom));
+      const ox = (VW * 0.5) % step, oy = (VH * 0.5) % step;
+      ctx.beginPath();
+      for (let x = ox; x < VW; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, VH); }
+      for (let y = oy; y < VH; y += step) { ctx.moveTo(0, y); ctx.lineTo(VW, y); }
+      ctx.stroke();
+    }
+
+    projectNodes();
+    const lin = selected >= 0 ? getLineage(selected) : null;
+    const pulse = (now * 0.0012) % 1;
+
+    // 1. Draw Prerequisite Branches (Organic Bezier in Tree mode, straight in 3D)
+    for (let i = 0; i < TOTAL; i++) {
+      const n = NODES[i];
+      const matchI = nodeMatchesFilters(n);
+      for (const p of n.pre) {
+        const np = NODES[p];
+        const matchP = nodeMatchesFilters(np);
+        if (!matchI && !matchP) continue;
+
+        const bothLit = isLit(i) && isLit(p);
+        const onLin = lin && lin.preSet.has(i) && lin.preSet.has(p);
+        const isDirectNext = lin && p === selected && lin.nextSet.has(i);
+        const activeEdge = onLin || isDirectNext;
+
+        let alpha = 0.22;
+        let lw = (n.tier <= 2) ? 2.1 : 1.3;
+        if (lin) {
+          alpha = activeEdge ? 0.92 : 0.06;
+          if (activeEdge) lw += 1.0;
+        } else if (bothLit) {
+          alpha = 0.85;
+          lw += 0.9;
+        } else if (!matchI || !matchP) {
+          alpha = 0.08;
+        }
+
+        const [r, g, b] = hexToRgb(bothLit ? (theme === "dark" ? "#fbbf24" : "#d97706") : gColor(n.g));
+        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
+        ctx.lineWidth = lw;
+
+        const x0 = P[p * 3], y0 = P[p * 3 + 1];
+        const x1 = P[i * 3], y1 = P[i * 3 + 1];
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        if (viewMode === "tree") {
+          const midY = (y0 + y1) * 0.5;
+          ctx.bezierCurveTo(x0, midY, x1, midY, x1, y1);
+        } else {
+          ctx.lineTo(x1, y1);
+        }
+        ctx.stroke();
+
+        // Flowing energy spark on lit or selected-lineage edges
+        if ((bothLit || activeEdge) && alpha > 0.5) {
+          const t = (pulse + (i * 0.13) % 1) % 1;
+          let sx, sy;
+          if (viewMode === "tree") {
+            const mt = 1 - t;
+            const midY = (y0 + y1) * 0.5;
+            sx = mt*mt*mt*x0 + 3*mt*mt*t*x0 + 3*mt*t*t*x1 + t*t*t*x1;
+            sy = mt*mt*mt*y0 + 3*mt*mt*t*midY + 3*mt*t*t*midY + t*t*t*y1;
+          } else {
+            sx = x0 + (x1 - x0) * t;
+            sy = y0 + (y1 - y0) * t;
+          }
+          ctx.fillStyle = bothLit ? (theme === "dark" ? "#fde68a" : "#f59e0b") : gColor(n.g);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 2. Draw Cross-Course Closed-Loop Arcs
+    if (showCross) {
+      const cCol = {
+        flow: theme === "dark" ? "#38bdf8" : "#0284c7",
+        evolve: theme === "dark" ? "#fbbf24" : "#d97706",
+        constrain: theme === "dark" ? "#f87171" : "#dc2626",
+        mirror: theme === "dark" ? "#c084fc" : "#7c3aed",
+      };
+      for (const cl of CROSS) {
+        if (!nodeMatchesFilters(NODES[cl.a]) || !nodeMatchesFilters(NODES[cl.b])) continue;
+        const focusCross = selected >= 0 && (cl.a === selected || cl.b === selected);
+        if (selected >= 0 && !focusCross) continue;
+
+        const x0 = P[cl.a * 3], y0 = P[cl.a * 3 + 1];
+        const x1 = P[cl.b * 3], y1 = P[cl.b * 3 + 1];
+        const [r, g, b] = hexToRgb(cCol[cl.type]);
+        ctx.strokeStyle = `rgba(${r},${g},${b},${focusCross ? 0.85 : 0.24})`;
+        ctx.lineWidth = focusCross ? 2.0 : 1.1;
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -(now * 0.015);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        const mx = (x0 + x1) * 0.5;
+        const my = (y0 + y1) * 0.5 - (viewMode === "tree" ? 36 : 18);
+        ctx.quadraticCurveTo(mx, my, x1, y1);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // 3. Draw Light-Up Ripples
+    for (let k = ripples.length - 1; k >= 0; k--) {
+      const rp = ripples[k];
+      const age = (now - rp.t0) / 900;
+      if (age < 0) continue;
+      if (age >= 1) { ripples.splice(k, 1); continue; }
+      const sx = P[rp.idx * 3], sy = P[rp.idx * 3 + 1];
+      const rad = nodeRadius(rp.idx) + age * 46;
+      const [r, g, b] = hexToRgb(rp.color);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${(1 - age) * 0.85})`;
+      ctx.lineWidth = 2.5 * (1 - age);
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 4. Draw Nodes (sorted back-to-front in 3D)
+    const order = NODES.map((_, i) => i);
+    if (viewMode === "3d") order.sort((a, b) => P[a * 3 + 2] - P[b * 3 + 2]);
+
+    for (const i of order) {
+      const n = NODES[i];
+      const matched = nodeMatchesFilters(n);
+      const sx = P[i * 3], sy = P[i * 3 + 1];
+      const lit = isLit(i);
+      const ready = isReady(i);
+      const isFocus = (i === selected || i === hovered);
+      const inLin = !lin || lin.preSet.has(i) || lin.nextSet.has(i);
+
+      let alpha = matched ? (inLin ? 1.0 : 0.16) : 0.08;
+      if (isFocus) alpha = 1.0;
+
+      const rad = nodeRadius(i) * (isFocus ? 1.24 : 1.0);
+      const col = gColor(n.g);
+      const [r, g, b] = hexToRgb(col);
+
+      // Luminous halo for lit or focused nodes
+      if ((lit || isFocus) && alpha > 0.3) {
+        const grd = ctx.createRadialGradient(sx, sy, rad * 0.3, sx, sy, rad * 2.5);
+        const hCol = lit ? (theme === "dark" ? "251,191,36" : "245,158,11") : `${r},${g},${b}`;
+        grd.addColorStop(0, `rgba(${hCol},${lit ? 0.55 : 0.38})`);
+        grd.addColorStop(1, `rgba(${hCol},0)`);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ready-to-light pulsing dashed ring
+      if (ready && matched && inLin && !isFocus) {
+        const pr = rad + 4 + Math.sin(now * 0.005 + i) * 1.8;
+        ctx.strokeStyle = theme === "dark" ? "rgba(251,191,36,0.55)" : "rgba(217,119,6,0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, pr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Node body
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      if (lit) {
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.strokeStyle = theme === "dark" ? "#fef3c7" : "#ffffff";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // Inner starlight core
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = theme === "dark"
+          ? `rgba(${r},${g},${b},${alpha * 0.32})`
+          : `rgba(${r},${g},${b},${alpha * 0.18})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha * 0.9})`;
+        ctx.lineWidth = n.tier <= 1 ? 2.2 : 1.6;
+        ctx.stroke();
+      }
+
+      if (isFocus) {
+        ctx.strokeStyle = theme === "dark" ? "#ffffff" : "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad + 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 5. Smart Crisp Labels
+    if (showLabels) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const labelOrder = [...order].sort((a, b) => {
+        const fa = (a === selected || a === hovered) ? -10 : NODES[a].tier;
+        const fb = (b === selected || b === hovered) ? -10 : NODES[b].tier;
+        return fa - fb;
+      });
+      const placed = [];
+      const overlaps = (x, y, w, h) => placed.some(r =>
+        !(x + w + 5 < r.x || x > r.x + r.w + 5 || y + h + 3 < r.y || y > r.y + r.h + 3)
+      );
+      for (const i of labelOrder) {
+        const n = NODES[i];
+        if (!nodeMatchesFilters(n)) continue;
+        const isFocus = (i === selected || i === hovered);
+        const inLin = lin && (lin.preSet.has(i) || lin.nextSet.has(i));
+        const showLeaf = viewMode === "tree" ? (camZoom >= 1.15 || isFocus || inLin) : (zoom3d >= 1.25 || isFocus || inLin);
+        if (n.tier === 3 && !showLeaf) continue;
+        if (lin && !inLin && !isFocus && n.tier > 1) continue;
+
+        let shortLabel = n.t;
+        if (!isFocus) {
+          const maxLen = n.tier === 0 ? 16 : n.tier === 1 ? 13 : (camZoom >= 1.2 ? 12 : 7);
+          if (shortLabel.length > maxLen) {
+            shortLabel = shortLabel.slice(0, maxLen) + "…";
+          }
+        }
+        const fs = n.tier === 0 ? 13 : n.tier === 1 ? 11.5 : n.tier === 2 ? 10 : 9.5;
+        ctx.font = `${n.tier <= 1 || isFocus ? "700" : "500"} ${fs}px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif`;
+        const tw = ctx.measureText(shortLabel).width;
+        const padX = 6, padY = 2.5, bh = fs + padY * 2;
+        const sx = P[i * 3];
+        let sy = P[i * 3 + 1] + nodeRadius(i) + 5;
+        let rx = sx - tw / 2 - padX, ry = sy - 1, rw = tw + padX * 2;
+
+        if (!isFocus && overlaps(rx, ry, rw, bh)) {
+          const altSy = P[i * 3 + 1] - nodeRadius(i) - bh - 4;
+          const altRy = altSy - 1;
+          if (!overlaps(rx, altRy, rw, bh)) {
+            sy = altSy;
+            ry = altRy;
+          } else if (n.tier >= 2) {
+            continue;
+          }
+        }
+        placed.push({ x: rx, y: ry, w: rw, h: bh });
+
+        ctx.fillStyle = theme === "dark"
+          ? (isFocus ? "rgba(15,23,42,0.96)" : "rgba(9,13,24,0.84)")
+          : (isFocus ? "rgba(255,255,255,0.98)" : "rgba(255,255,255,0.88)");
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, rw, bh, 5);
+        ctx.fill();
+        if (isFocus || isLit(i)) {
+          ctx.strokeStyle = isLit(i) ? (theme === "dark" ? "rgba(251,191,36,0.65)" : "rgba(217,119,6,0.65)") : gColor(n.g);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = theme === "dark" ? "#f1f5f9" : "#0f172a";
+        ctx.fillText(shortLabel, sx, sy + 1.5);
+      }
+    }
+  }
+
+  // Pick node at pointer
+  function pickNode(mx, my) {
+    let best = -1, bd = 26 * 26;
+    for (let i = TOTAL - 1; i >= 0; i--) {
+      if (!nodeMatchesFilters(NODES[i])) continue;
+      const dx = P[i * 3] - mx, dy = P[i * 3 + 1] - my;
+      const d = dx * dx + dy * dy;
+      const hit = Math.max(14, nodeRadius(i) + 7);
+      if (d <= hit * hit && d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+
+  // Pointer & Wheel interaction
+  let dragging = false, moved = false, lx = 0, ly = 0;
+  cv.addEventListener("pointerdown", e => {
+    try { cv.setPointerCapture(e.pointerId); } catch(err) {}
+    dragging = true; moved = false; lx = e.clientX; ly = e.clientY;
+    targetCamX = targetCamY = targetCamZoom = null;
+  });
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (dragging) {
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      if (viewMode === "tree") {
+        const baseScale = Math.min((VW - 120) / 1480, (VH - 100) / 960);
+        camX += dx / (baseScale * camZoom);
+        camY += dy / (baseScale * camZoom);
+      } else {
+        rotY += dx * 0.006;
+        tilt = Math.max(-1.0, Math.min(0.8, tilt - dy * 0.004));
+      }
+      lx = e.clientX; ly = e.clientY;
+      hideTip();
+    } else {
+      const idx = pickNode(mx, my);
+      hovered = idx;
+      cv.style.cursor = idx >= 0 ? "pointer" : "grab";
+      if (idx >= 0) showTip(idx, e.clientX, e.clientY);
+      else hideTip();
+    }
+  });
+  cv.addEventListener("pointerup", e => {
+    dragging = false;
+    if (!moved) {
+      const r = cv.getBoundingClientRect();
+      const idx = pickNode(e.clientX - r.left, e.clientY - r.top);
+      if (idx >= 0) selectNode(idx, true);
+      else closeInspector();
+    }
+  });
+  cv.addEventListener("pointerleave", () => { hovered = -1; hideTip(); });
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0014);
+    if (viewMode === "tree") camZoom = Math.max(0.45, Math.min(2.6, camZoom * factor));
+    else zoom3d = Math.max(0.55, Math.min(2.5, zoom3d * factor));
+  }, { passive: false });
+
+  // Tooltip
+  const tipEl = document.getElementById("tip");
+  function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function showTip(idx, cx, cy) {
+    const n = NODES[idx];
+    const st = isLit(idx) ? "✨ 已点亮" : (isReady(idx) ? "🔓 可点亮" : "○ 未点亮");
+    tipEl.innerHTML =
+      `<div class="tt-g"><span style="width:8px;height:8px;border-radius:50%;background:${gColor(n.g)};display:inline-block;"></span>${esc(GROUPS[n.g].short)} · ${st}</div>` +
+      `<div class="tt-t">${esc(n.t)}</div>` +
+      `<div class="tt-d">${esc(n.ch)} · 点击展开详情与点亮判据</div>`;
+    tipEl.classList.add("on");
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = (cx + 16 + w > window.innerWidth ? cx - w - 16 : cx + 16) + "px";
+    tipEl.style.top = (cy + 16 + h > window.innerHeight ? cy - h - 16 : cy + 16) + "px";
+  }
+  function hideTip() { tipEl.classList.remove("on"); }
+
+  // Select & Inspector
+  function selectNode(idx, pushHist) {
+    if (pushHist && selected >= 0 && selected !== idx) historyStack.push(selected);
+    selected = idx;
+    hideTip();
+    renderInspector(idx);
+    document.getElementById("inspector").classList.add("on");
+    document.getElementById("insBackBtn").style.display = historyStack.length ? "inline-flex" : "none";
+    if (viewMode === "tree") {
+      targetCamX = -NODES[idx].tx * 0.55;
+      targetCamY = -NODES[idx].ty * 0.55;
+      targetCamZoom = Math.max(camZoom, 1.12);
+    }
+  }
+
+  function closeInspector() {
+    selected = -1;
+    historyStack.length = 0;
+    document.getElementById("inspector").classList.remove("on");
+  }
+
+  function renderInspector(idx) {
+    const n = NODES[idx];
+    const lit = isLit(idx);
+    document.getElementById("insDot").style.background = gColor(n.g);
+    document.getElementById("insCrumb").textContent = `${GROUPS[n.g].short} · ${n.ch}`;
+    document.getElementById("insTitle").textContent = n.t;
+
+    const tags = document.getElementById("insTags");
+    tags.innerHTML =
+      `<span class="tag ${lit ? "lit" : ""}">${lit ? "✨ 已点亮" : (isReady(idx) ? "🔓 可点亮" : "○ 待前置解锁")}</span>` +
+      `<span class="tag">阶段：${esc(n.stage)}</span>` +
+      `<span class="tag">核查词：${esc(GROUPS[n.g].verify)}</span>`;
+
+    const lBtn = document.getElementById("lightupBtn");
+    lBtn.className = "lightup-btn" + (lit ? " is-lit" : "");
+    lBtn.textContent = lit ? "✓ 已点亮（点击可取消）" : "✨ 点亮此知识节点";
+
+    const unlitPre = n.pre.filter(p => !isLit(p));
+    const pw = document.getElementById("prereqWarn");
+    if (!lit && unlitPre.length > 0) {
+      pw.style.display = "flex";
+      pw.innerHTML = `<span>还有 ${unlitPre.length} 个前置节点未点亮</span><button class="mini-link" id="btnLightChain">一键点亮前置链</button>`;
+      document.getElementById("btnLightChain").addEventListener("click", () => lightPrereqChain(idx));
+    } else {
+      pw.style.display = "none";
+    }
+
+    document.getElementById("insDef").textContent = n.def;
+    document.getElementById("insQ").textContent = n.q;
+
+    // Evidence checkboxes
+    const evWrap = document.getElementById("insEv");
+    evWrap.innerHTML = "";
+    const curEv = evChecks[n.id] || n.ev.map(() => lit);
+    n.ev.forEach((txt, ei) => {
+      const lbl = document.createElement("label");
+      lbl.className = "ev-check";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!curEv[ei];
+      cb.addEventListener("change", () => {
+        const arr = evChecks[n.id] ? evChecks[n.id].slice() : n.ev.map(() => false);
+        arr[ei] = cb.checked;
+        evChecks[n.id] = arr;
+        lsSet(STORAGE_EV, evChecks);
+        if (arr.every(Boolean) && !isLit(idx)) toggleLightNode(idx, true);
+      });
+      const sp = document.createElement("span");
+      sp.textContent = txt;
+      lbl.appendChild(cb); lbl.appendChild(sp);
+      evWrap.appendChild(lbl);
+    });
+
+    // Direct Pre & Next
+    renderRelButtons(document.getElementById("insPre"), n.pre, "无前置，可直接作为起点");
+    renderRelButtons(document.getElementById("insNext"), n.next, "已达本支路顶层出口");
+
+    // Cross-course links
+    const myCross = CROSS.filter(c => c.a === idx || c.b === idx);
+    const cSec = document.getElementById("insCrossSec");
+    const cBox = document.getElementById("insCross");
+    cBox.innerHTML = "";
+    if (myCross.length) {
+      cSec.style.display = "block";
+      const tMap = { flow: "资产输送", evolve: "能力升维", constrain: "纪律约束", mirror: "同构互证" };
+      myCross.forEach(c => {
+        const other = c.a === idx ? c.b : c.a;
+        const dir = c.a === idx ? "→" : "←";
+        const m = NODES[other];
+        const b = document.createElement("button");
+        b.className = "rel-btn";
+        b.innerHTML = `<span class="rd" style="background:${gColor(m.g)}"></span><span class="rt">${dir} ${esc(m.t)}</span><span class="rb">${tMap[c.type]}</span>`;
+        b.addEventListener("click", () => selectNode(other, true));
+        cBox.appendChild(b);
+        const d = document.createElement("div");
+        d.className = "cross-desc";
+        d.textContent = c.desc;
+        cBox.appendChild(d);
+      });
+    } else {
+      cSec.style.display = "none";
+    }
+  }
+
+  function renderRelButtons(container, idxs, emptyTxt) {
+    container.innerHTML = "";
+    if (!idxs.length) {
+      container.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);padding:2px 0;">${emptyTxt}</div>`;
+      return;
+    }
+    idxs.forEach(j => {
+      const m = NODES[j];
+      const b = document.createElement("button");
+      b.className = "rel-btn";
+      b.innerHTML = `<span class="rd" style="background:${gColor(m.g)}"></span><span class="rt">${esc(m.t)}</span><span class="rb">${isLit(j) ? "✨ 已点亮" : m.stage}</span>`;
+      b.addEventListener("click", () => selectNode(j, true));
+      container.appendChild(b);
+    });
+  }
+
+  // Sidebar renders
+  function renderDomainList() {
+    const box = document.getElementById("domainList");
+    box.innerHTML = "";
+    GROUPS.forEach(g => {
+      const grpNodes = NODES.filter(n => n.g === g.id);
+      const litCnt = grpNodes.filter(n => isLit(n.idx)).length;
+      const item = document.createElement("div");
+      item.className = "domain-item" + (activeGroups.has(g.id) ? "" : " off");
+      item.innerHTML =
+        `<span class="dot" style="background:${gColor(g.id)}"></span>` +
+        `<div class="d-info"><div class="d-name">${esc(g.short)}</div><div class="d-sub">核查词：${esc(g.verify)}</div></div>` +
+        `<span class="d-prog">${litCnt}/${grpNodes.length}</span>`;
+      item.addEventListener("click", () => {
+        if (activeGroups.has(g.id)) {
+          if (activeGroups.size > 1) activeGroups.delete(g.id);
+        } else activeGroups.add(g.id);
+        renderDomainList();
+        if (viewMode === "matrix") renderMatrix();
+      });
+      box.appendChild(item);
+    });
+  }
+
+  function renderNextRecommendations() {
+    const box = document.getElementById("nextRecList");
+    box.innerHTML = "";
+    const recs = NODES.filter(n => isReady(n.idx)).slice(0, 4);
+    if (!recs.length) {
+      box.innerHTML = `<div style="font-size:11.5px;color:var(--success);padding:4px 2px;">🎉 恭喜！所有知识节点均已点亮！</div>`;
+      return;
+    }
+    recs.forEach(n => {
+      const b = document.createElement("button");
+      b.className = "res-item";
+      b.innerHTML =
+        `<span class="r-dot" style="background:${gColor(n.g)}"></span>` +
+        `<div class="r-main"><div class="r-t">${esc(n.t)}</div><div class="r-c">${esc(n.ch)}</div></div>` +
+        `<span class="r-star">🔓</span>`;
+      b.addEventListener("click", () => selectNode(n.idx, true));
+      box.appendChild(b);
+    });
+  }
+
+  function renderSearchResults() {
+    const wrap = document.getElementById("searchResultsWrap");
+    const list = document.getElementById("resList");
+    const clr = document.getElementById("searchClear");
+    clr.classList.toggle("on", searchKw.length > 0);
+    if (!searchKw) { wrap.style.display = "none"; return; }
+    const hits = NODES.filter(n => nodeMatchesSearch(n, searchKw));
+    document.getElementById("resCount").textContent = hits.length + " 项";
+    list.innerHTML = "";
+    if (!hits.length) {
+      list.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);padding:6px;">未找到匹配的知识点</div>`;
+    } else {
+      hits.slice(0, 14).forEach(n => {
+        const b = document.createElement("button");
+        b.className = "res-item";
+        b.innerHTML =
+          `<span class="r-dot" style="background:${gColor(n.g)}"></span>` +
+          `<div class="r-main"><div class="r-t">${esc(n.t)}</div><div class="r-c">${esc(n.ch)}</div></div>` +
+          `<span class="r-star">${isLit(n.idx) ? "✨" : "○"}</span>`;
+        b.addEventListener("click", () => {
+          if (viewMode === "matrix") switchView("tree");
+          selectNode(n.idx, true);
+        });
+        list.appendChild(b);
+      });
+    }
+    wrap.style.display = "block";
+    if (viewMode === "matrix") renderMatrix();
+  }
+
+  // Matrix Card View
+  function renderMatrix() {
+    const grid = document.getElementById("mxGrid");
+    const filtered = NODES.filter(n => nodeMatchesFilters(n) && nodeMatchesSearch(n, searchKw));
+    document.getElementById("mxMeta").textContent = `当前筛选匹配 ${filtered.length} / ${TOTAL} 个知识节点 · 点击卡片可展开详情并点亮`;
+    grid.innerHTML = "";
+    filtered.forEach(n => {
+      const lit = isLit(n.idx);
+      const card = document.createElement("div");
+      card.className = "mx-card" + (lit ? " lit" : "");
+      card.innerHTML =
+        `<div class="mc-top">` +
+          `<span class="mc-g" style="color:${gColor(n.g)}"><span style="width:8px;height:8px;border-radius:50%;background:${gColor(n.g)};display:inline-block;"></span>${esc(GROUPS[n.g].short)}</span>` +
+          `<span style="font-size:11px;font-weight:700;color:${lit ? "var(--gold)" : "var(--text-muted)"}">${lit ? "✨ 已点亮" : (isReady(n.idx) ? "🔓 可点亮" : "○ 未点亮")}</span>` +
+        `</div>` +
+        `<h3 class="mc-t">${esc(n.t)}</h3>` +
+        `<p class="mc-d">${esc(n.def)}</p>` +
+        `<div class="mc-ft"><span>${esc(n.ch)}</span><span>阶段：${esc(n.stage)}</span></div>`;
+      card.addEventListener("click", () => selectNode(n.idx, true));
+      grid.appendChild(card);
+    });
+  }
+
+  // View Switching
+  function switchView(mode) {
+    viewMode = mode;
+    document.getElementById("vTree").classList.toggle("on", mode === "tree");
+    document.getElementById("v3D").classList.toggle("on", mode === "3d");
+    document.getElementById("vMatrix").classList.toggle("on", mode === "matrix");
+    document.getElementById("matrixView").classList.toggle("on", mode === "matrix");
+    document.getElementById("canvasTools").style.display = mode === "matrix" ? "none" : "flex";
+    if (mode === "matrix") renderMatrix();
+  }
+
+  // Progress Modal
+  function openProgressModal() {
+    const cnt = litSet.size, pct = Math.round((cnt / TOTAL) * 100);
+    document.getElementById("modalSummary").textContent =
+      `你已点亮 ${cnt} / ${TOTAL} 颗知识节点（${pct}%），当前成长称号：「${getRank(pct)}」。点亮进度会自动保存在本地浏览器，也可随时导出 JSON 档案用于跨设备恢复或课程归档。`;
+    const bars = document.getElementById("modalBars");
+    bars.innerHTML = "";
+    GROUPS.forEach(g => {
+      const arr = NODES.filter(n => n.g === g.id);
+      const l = arr.filter(n => isLit(n.idx)).length;
+      const gp = Math.round((l / arr.length) * 100);
+      const row = document.createElement("div");
+      row.className = "m-bar-row";
+      row.innerHTML =
+        `<div class="m-bar-lbl"><span>${esc(g.name)}</span><span><b>${l}</b> / ${arr.length} (${gp}%)</span></div>` +
+        `<div class="m-bar-track"><div class="m-bar-fill" style="width:${gp}%;background:${gColor(g.id)};"></div></div>`;
+      bars.appendChild(row);
+    });
+    document.getElementById("progModal").classList.add("on");
+  }
+
+  // Wire UI Events
+  document.getElementById("vTree").addEventListener("click", () => switchView("tree"));
+  document.getElementById("v3D").addEventListener("click", () => switchView("3d"));
+  document.getElementById("vMatrix").addEventListener("click", () => switchView("matrix"));
+  document.getElementById("mxBackTreeBtn").addEventListener("click", () => switchView("tree"));
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    applyTheme();
+  });
+
+  document.getElementById("sbCloseBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.add("collapsed");
+    document.getElementById("sbOpenBtn").classList.add("show");
+    document.getElementById("matrixView").classList.add("wide");
+  });
+  document.getElementById("sbOpenBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.remove("collapsed");
+    document.getElementById("sbOpenBtn").classList.remove("show");
+    document.getElementById("matrixView").classList.remove("wide");
+  });
+
+  document.getElementById("searchInput").addEventListener("input", e => {
+    searchKw = e.target.value.trim();
+    renderSearchResults();
+  });
+  document.getElementById("searchClear").addEventListener("click", () => {
+    searchKw = "";
+    document.getElementById("searchInput").value = "";
+    renderSearchResults();
+  });
+
+  document.querySelectorAll("#stagePills .fpill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#stagePills .fpill").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      stageFilter = btn.dataset.stage;
+      if (viewMode === "matrix") renderMatrix();
+    });
+  });
+
+  document.querySelectorAll("#litPills .fpill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#litPills .fpill").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      litFilter = btn.dataset.lit;
+      if (viewMode === "matrix") renderMatrix();
+    });
+  });
+
+  document.querySelectorAll(".path-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = btn.dataset.path;
+      if (pathFilter === p) {
+        pathFilter = null;
+        btn.classList.remove("on");
+      } else {
+        document.querySelectorAll(".path-btn").forEach(b => b.classList.remove("on"));
+        pathFilter = p;
+        btn.classList.add("on");
+      }
+      if (viewMode === "matrix") renderMatrix();
+    });
+  });
+
+  document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+    activeGroups.clear(); [0,1,2,3].forEach(i => activeGroups.add(i));
+    stageFilter = "all"; litFilter = "all"; pathFilter = null; searchKw = "";
+    document.getElementById("searchInput").value = "";
+    document.querySelectorAll("#stagePills .fpill, #litPills .fpill").forEach(b => b.classList.remove("on"));
+    document.querySelector('#stagePills .fpill[data-stage="all"]').classList.add("on");
+    document.querySelector('#litPills .fpill[data-lit="all"]').classList.add("on");
+    document.querySelectorAll(".path-btn").forEach(b => b.classList.remove("on"));
+    renderDomainList(); renderSearchResults();
+    if (viewMode === "matrix") renderMatrix();
+    showToast("已重置全部筛选条件");
+  });
+
+  document.getElementById("insCloseBtn").addEventListener("click", closeInspector);
+  document.getElementById("insBackBtn").addEventListener("click", () => {
+    if (historyStack.length) selectNode(historyStack.pop(), false);
+  });
+  document.getElementById("lightupBtn").addEventListener("click", () => {
+    if (selected >= 0) toggleLightNode(selected);
+  });
+
+  // Canvas toolbar buttons
+  document.getElementById("btnZoomIn").addEventListener("click", () => {
+    if (viewMode === "tree") camZoom = Math.min(2.6, camZoom * 1.2);
+    else zoom3d = Math.min(2.5, zoom3d * 1.2);
+  });
+  document.getElementById("btnZoomOut").addEventListener("click", () => {
+    if (viewMode === "tree") camZoom = Math.max(0.45, camZoom / 1.2);
+    else zoom3d = Math.max(0.55, zoom3d / 1.2);
+  });
+  document.getElementById("btnFit").addEventListener("click", () => {
+    targetCamX = 0; targetCamY = 15; targetCamZoom = 0.86;
+    zoom3d = 1.0; tilt = -0.22;
+  });
+  document.getElementById("btnCrossToggle").addEventListener("click", e => {
+    showCross = !showCross;
+    e.currentTarget.classList.toggle("on", showCross);
+  });
+  document.getElementById("btnLabelToggle").addEventListener("click", e => {
+    showLabels = !showLabels;
+    e.currentTarget.classList.toggle("on", showLabels);
+  });
+
+  function jumpToNextReady() {
+    const rec = NODES.find(n => isReady(n.idx));
+    if (rec) {
+      if (viewMode === "matrix") switchView("tree");
+      selectNode(rec.idx, true);
+    } else {
+      showToast("🎉 所有知识节点均已点亮！");
+    }
+  }
+  document.getElementById("btnRecommend").addEventListener("click", jumpToNextReady);
+  document.getElementById("mxLightNextBtn").addEventListener("click", jumpToNextReady);
+
+  // Progress Modal Actions
+  document.getElementById("progBtn").addEventListener("click", openProgressModal);
+  document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("progModal").classList.remove("on"));
+  document.getElementById("progModal").addEventListener("click", e => {
+    if (e.target.id === "progModal") document.getElementById("progModal").classList.remove("on");
+  });
+  document.getElementById("btnDemoLight").addEventListener("click", () => {
+    const starter = ["root", "p_define", "d_scalar", "t_date", "w0", "x_suhi", "m_learn"];
+    starter.forEach((id, k) => {
+      const node = NODES.find(n => n.id === id);
+      if (node) {
+        litSet.add(id);
+        evChecks[id] = node.ev.map(() => true);
+        ripples.push({ idx: node.idx, t0: performance.now() + k * 70, color: gColor(node.g) });
+      }
+    });
+    lsSet(STORAGE_LIT, [...litSet]); lsSet(STORAGE_EV, evChecks);
+    updateProgressUI(); openProgressModal();
+    showToast("🌟 已演示点亮主干（" + starter.filter(id => NODES.find(n => n.id === id)).length + " 颗节点）");
+  });
+  document.getElementById("btnResetLit").addEventListener("click", () => {
+    litSet.clear(); evChecks = {};
+    lsSet(STORAGE_LIT, []); lsSet(STORAGE_EV, {});
+    updateProgressUI(); openProgressModal();
+    if (selected >= 0) renderInspector(selected);
+    showToast("已重置点亮记录");
+  });
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const payload = { app: "GEE 遥感智能云计算知识成长树V3.1", exportedAt: new Date().toISOString(), litIds: [...litSet], evChecks };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "GEE 遥感智能云计算_点亮档案.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("已导出个人点亮档案 JSON");
+  });
+  document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        if (Array.isArray(obj.litIds)) {
+          litSet = new Set(obj.litIds.filter(id => NODES.some(n => n.id === id)));
+          evChecks = obj.evChecks || {};
+          lsSet(STORAGE_LIT, [...litSet]); lsSet(STORAGE_EV, evChecks);
+          updateProgressUI(); openProgressModal();
+          showToast(`已成功恢复 ${litSet.size} 颗点亮记录`);
+        }
+      } catch(err) { showToast("导入失败：JSON 格式无效"); }
+    };
+    reader.readAsText(f);
+    e.target.value = "";
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== document.getElementById("searchInput")) {
+      e.preventDefault();
+      document.getElementById("sidebar").classList.remove("collapsed");
+      document.getElementById("sbOpenBtn").classList.remove("show");
+      document.getElementById("searchInput").focus();
+    } else if (e.key === "Escape") {
+      document.getElementById("progModal").classList.remove("on");
+      closeInspector();
+    }
+  });
+
+  // Animation loop
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(50, now - lastT);
+    lastT = now;
+    if (viewMode === "3d" && !dragging && selected < 0 && hovered < 0) {
+      rotY += autoSpin * dt;
+    }
+    if (viewMode === "tree" && targetCamX !== null) {
+      camX += (targetCamX - camX) * 0.12;
+      camY += (targetCamY - camY) * 0.12;
+      camZoom += (targetCamZoom - camZoom) * 0.12;
+      if (Math.abs(targetCamX - camX) + Math.abs(targetCamY - camY) < 0.8 && Math.abs(targetCamZoom - camZoom) < 0.005) {
+        targetCamX = targetCamY = targetCamZoom = null;
+      }
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  applyTheme();
+  updateProgressUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

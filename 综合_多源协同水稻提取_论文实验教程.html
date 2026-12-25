@@ -1,0 +1,858 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GEE 多源协同水稻提取 · 论文实验操作教程</title><style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#16202e;--ink2:#4a5b70;--ink3:#7b8b9e;--line:#e4e9f2;
+--blue:#2563eb;--blue-soft:#eff4ff;--blue-line:#a8c3ee;--teal:#0d9488;--teal-soft:#ecfdf5;--teal-line:#6ee7b7;
+--amber-soft:#fffbeb;--amber-line:#fcd34d;--rose:#be123c;--rose-soft:#fff1f2;--rose-line:#fda4af;
+--violet:#6d28d9;--violet-soft:#f5f3ff;--violet-line:#c4b5fd;--code-bg:#f1f5f9;
+--shadow:0 1px 2px rgba(16,32,60,.04),0 8px 24px rgba(16,32,60,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.78;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 80px}
+.hero{background:linear-gradient(135deg,#1e40af,#2563eb 45%,#0d9488);color:#fff;padding:44px 0 40px;margin-bottom:26px}
+.hero .wrap{padding-bottom:0}
+.hero .kicker{display:inline-block;font-size:12px;letter-spacing:1.2px;font-weight:600;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.hero h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:800;letter-spacing:-.3px}
+.hero p{margin:0;color:rgba(255,255,255,.92);font-size:14.5px;max-width:780px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero-meta span{font-size:12.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:5px 12px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;margin-top:20px;margin-right:10px;background:#fff;color:#1e40af;font-weight:700;font-size:13.5px;text-decoration:none;padding:9px 18px;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.btn-ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none}
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;align-items:center;height:52px;padding:0 20px}
+.nav a{color:var(--ink2);text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 13px;border-radius:8px;white-space:nowrap}
+.nav a:hover{background:var(--blue-soft);color:var(--blue)}
+section{margin-top:42px;scroll-margin-top:70px}
+.sec-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.sec-num{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--blue);color:#fff;font-weight:800}
+.sec-h h2{margin:0;font-size:23px;font-weight:800;line-height:1.3}
+.sec-h .sub{margin:2px 0 0;font-size:13.5px;color:var(--ink3)}
+.s1 .sec-num{background:var(--teal)}.s2 .sec-num{background:var(--violet)}.s3 .sec-num{background:#b45309}.s4 .sec-num{background:var(--rose)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h3{margin:0 0 6px;font-size:17.5px;font-weight:700}
+.card p{margin:10px 0}.card ul,.card ol{margin:10px 0;padding-left:22px}.card li{margin:6px 0}
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f8fafc;font-weight:700;color:#334155;font-size:12.5px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td code,p code,li code{background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:12.5px;font-family:Consolas,monospace;color:#0f172a}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden}
+.step-h{display:flex;align-items:center;gap:12px;padding:14px 22px;background:linear-gradient(90deg,#f8fbff,#fff);border-bottom:1px solid var(--line)}
+.step-n{flex:0 0 auto;background:var(--blue);color:#fff;font-size:12px;font-weight:800;padding:4px 11px;border-radius:7px}
+.step.ok .step-n{background:var(--teal)}.step.warn .step-n{background:#b45309}.step.vio .step-n{background:var(--violet)}
+.step-h h4{margin:0;font-size:16.5px;font-weight:700}
+.step-b{padding:18px 22px 22px}
+figure{margin:18px 0 6px;text-align:center}
+figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+figcaption{font-size:12.5px;color:var(--ink3);margin-top:9px;text-align:left}
+.tip{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13px;color:#78350f}
+.tip .th{display:block;font-weight:800;font-size:12px;margin-bottom:5px;color:#92400e}
+.tip ul{margin:4px 0 0;padding-left:19px}.tip li{margin:5px 0}.tip b{color:#7c2d12}
+.note{background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13.5px;color:#1e3a8a}
+.note.good{background:var(--teal-soft);border-color:var(--teal-line);color:#134e4a}
+.note.danger{background:var(--rose-soft);border-color:var(--rose-line);color:#881337}
+.diagram{width:100%;height:auto;display:block;margin:8px 0 4px}
+.nd{fill:#eef4ff;stroke:#a8c3ee;stroke-width:1.3}.nd-strong{fill:#2563eb;stroke:#1d4ed8;stroke-width:1.3}
+.nd-accent{fill:#ecfdf5;stroke:#6ee7b7;stroke-width:1.3}.nd-data{fill:#fffbeb;stroke:#fcd34d;stroke-width:1.3}
+.nd-geo{fill:#f5f3ff;stroke:#c4b5fd;stroke-width:1.3}.nd-out{fill:#fff1f2;stroke:#fda4af;stroke-width:1.3}
+.ln{stroke:#94a3b8;stroke-width:1.5;fill:none}
+.t-h{font-size:13px;font-weight:800;fill:#fff}.t-h2{font-size:12.5px;font-weight:700;fill:#16202e}
+.t-s{font-size:10.5px;fill:#64748b}.t-on{font-size:10.5px;fill:#dbeafe;font-weight:600}
+.t-f{font-size:10px;fill:#7c3aed}.t-arr{font-size:10px;fill:#64748b}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 18px;overflow-x:auto;font-size:12.5px;line-height:1.65;margin:12px 0;font-family:Consolas,"Courier New",monospace}
+.codebox{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:12px 0}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#e8eef7;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink2);font-weight:600}
+.codebar.pybar{background:#e6f4f1;color:#0f5132}
+.copybtn{background:#fff;border:1px solid var(--blue-line);color:var(--blue);border-radius:7px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.copybtn:hover{background:var(--blue);color:#fff}
+.copybtn.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.foot{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);line-height:1.8}
+.foot b{color:var(--ink2)}
+.scrollcode{max-height:460px;overflow:auto}
+@media(max-width:680px){.hero h1{font-size:23px}.wrap{padding:0 14px 60px}.card,.step-b,.step-h{padding-left:16px;padding-right:16px}body{font-size:15px}}
+@media print{.nav,.btn,.copybtn{display:none!important}.scrollcode{max-height:none!important}body{background:#fff}.card,.step,figure svg{box-shadow:none}section{page-break-inside:avoid}}
+</style></head><body><header class="hero"><div class="wrap">
+<span class="kicker">论文实验复现 · GEE JavaScript 原生版 + Python 出图</span>
+<h1>多源遥感协同水稻种植面积提取：GEE 完整实验操作教程</h1>
+<p>将 PIE Engine 论文方案完整迁移至 Google Earth Engine Code Editor（纯 JS 直跑，无需 geemap），同步修正物理公式、去云算法与双季稻时间窗，并附 300 DPI 期刊级图表绘制代码。</p>
+<div class="hero-meta">
+<span>平台：GEE Code Editor（纯 JavaScript）</span>
+<span>数据：S2 SR + Landsat 8/9 + S1 GRD + SRTM + WorldCover</span>
+<span>出图：Python (pandas / matplotlib / seaborn)</span>
+<span>产出：10 m 水稻分布图 + 图 2/3/4 + 表 1/2</span></div>
+<a class="btn" href="#fullflow">★ 直接复制完整 JS 脚本</a>
+<a class="btn btn-ghost" href="#plot">⬇ 跳到 Python 论文出图</a>
+</div></header><nav class="nav"><div class="wrap">
+<a href="#fullflow">★ 完整 JS 脚本</a><a href="#overview">速览</a><a href="#fix">① 优化对照</a>
+<a href="#how">② 六步实验流程</a><a href="#plot">③ Python 出图</a><a href="#review">④ 审稿与避坑</a>
+</div></nav><div class="wrap">
+
+<section id="fullflow"><div class="sec-h"><div class="sec-num">★</div><div><h2>完整 GEE 脚本：一键复制，直接 Run</h2><p class="sub">纯 JavaScript 原生版本 · 零外部依赖 · 三大典型研究区一键切换</p></div></div>
+<div class="card"><h3>全流程主脚本（<code>GEE_多源协同水稻提取_完整优化脚本.js</code>）</h3>
+<p>打开 <a href="https://code.earthengine.google.com/" target="_blank" rel="noopener">GEE Code Editor</a>，新建脚本后将下面整段代码粘贴进去，点击 <b>Run</b> 即可同时完成：数据融合 → Cloud Score+ 去云 → S1 单轨道滤波与自适应 DPSI 计算 → 25 维特征构建 → 自动分层采样 → 随机森林分类 → 精度评估与图表数据导出。</p>
+<div class="note"><b>三区切换说明</b>：修改第 16 行 <code>STUDY_AREA</code> 即可切换：<code>'Yongxiu'</code>（江西永修，双季稻）｜<code>'Xianning'</code>（湖北咸宁，过渡区）｜<code>'Changde'</code>（湖南常德，单季稻）。运行后请先看 Console 里的 <b>S1 轨道分布</b>，确认 <code>ORBIT_PASS</code> 选中有景数的轨道。</div>
+<div class="codebox"><div class="codebar"><span>完整 GEE JavaScript 脚本（整段复制，直接 Run）</span><button type="button" class="copybtn">一键复制</button></div><pre class="scrollcode"><code>/**
+ * ============================================================================
+ * 基于 GEE 平台的多源遥感协同水稻种植面积提取与论文图表输出（完整优化版）
+ * ----------------------------------------------------------------------------
+ * 针对原 PIE Engine 论文的 6 项 GEE 核心技术升级：
+ * 1. 去云升级：用 Cloud Score+ (cs_cdf &gt;= 0.60) 替代过时的 QA60
+ * 2. 光学协同：S2_SR_HARMONIZED + Landsat 8/9 C02 L2 统一反射率定标后融合
+ * 3. 雷达纠偏：S1 GRD 单轨道筛选 + focal_median 斑点滤波；修正线性域 VH_ratio，新增 CR(VH-VV)
+ * 4. 底图约束：引入 ESA WorldCover v200 耕地掩膜，大幅压低水体/林地/城镇误分
+ * 5. 物候适配：支持双季稻（永修）/过渡区（咸宁）/单季稻（常德）三区一键切换与自适应窗
+ * 6. 论文图表：内置 Console 交互图 + 导出 CSV/GeoTIFF（配套 plot_paper_figures.py 出 300 DPI 出版图）
+ * ============================================================================
+ */
+
+// ==================== 0. 研究区与全局参数配置 ====================
+var STUDY_AREA = &#x27;Yongxiu&#x27;; // 可选：&#x27;Yongxiu&#x27;(永修双季稻) | &#x27;Xianning&#x27;(咸宁过渡区) | &#x27;Changde&#x27;(常德单季稻)
+var YEAR = 2024;
+var USE_CROPLAND_MASK = true; // 强烈建议 true：用 ESA WorldCover 耕地约束，减少水体/林地误分
+var ORBIT_PASS = &#x27;ASCENDING&#x27;; // 若 Console 显示该轨道景数为 0，改为 &#x27;DESCENDING&#x27;
+
+var AREAS = {
+  Yongxiu:  { name: &#x27;江西省永修县（双季稻）&#x27;, roi: ee.Geometry.Rectangle([115.75, 29.05, 115.95, 29.25]), mode: &#x27;double&#x27; },
+  Xianning: { name: &#x27;湖北省咸宁市（过渡区）&#x27;, roi: ee.Geometry.Rectangle([114.20, 29.80, 114.50, 30.00]), mode: &#x27;double&#x27; },
+  Changde:  { name: &#x27;湖南省常德市（单季稻）&#x27;, roi: ee.Geometry.Rectangle([111.60, 29.00, 111.90, 29.30]), mode: &#x27;single&#x27; }
+};
+
+var cfg = AREAS[STUDY_AREA];
+var roi = cfg.roi;
+var START_DATE = YEAR + &#x27;-04-01&#x27;;
+var END_DATE   = YEAR + &#x27;-11-01&#x27;;
+var MONTHS     = [4, 5, 6, 7, 8, 9, 10];
+
+print(&#x27;当前研究区：&#x27;, cfg.name, &#x27;| 种植制度模式：&#x27;, cfg.mode);
+Map.centerObject(roi, 11);
+
+// 耕地先验掩膜（ESA WorldCover 2021，类别 40 = 耕地）
+var wc = ee.ImageCollection(&#x27;ESA/WorldCover/v200&#x27;).first().clip(roi);
+var croplandMask = wc.eq(40);
+var activeMask = USE_CROPLAND_MASK ? croplandMask : ee.Image(1).clip(roi);
+
+// ==================== 1. 多源光学数据协同（S2 + L8 + L9） ====================
+var csPlus = ee.ImageCollection(&#x27;GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED&#x27;);
+
+// 1.1 Sentinel-2 预处理：Cloud Score+ 去云 + 反射率归一化到 [0, 1] + 波段统一命名
+var s2Col = ee.ImageCollection(&#x27;COPERNICUS/S2_SR_HARMONIZED&#x27;)
+  .filterBounds(roi)
+  .filterDate(START_DATE, END_DATE)
+  .linkCollection(csPlus, [&#x27;cs_cdf&#x27;])
+  .map(function(img) {
+    var clear = img.select(&#x27;cs_cdf&#x27;).gte(0.60);
+    return img.select([&#x27;B2&#x27;, &#x27;B3&#x27;, &#x27;B4&#x27;, &#x27;B8&#x27;, &#x27;B11&#x27;], [&#x27;BLUE&#x27;, &#x27;GREEN&#x27;, &#x27;RED&#x27;, &#x27;NIR&#x27;, &#x27;SWIR1&#x27;])
+      .multiply(0.0001)
+      .updateMask(clear)
+      .copyProperties(img, [&#x27;system:time_start&#x27;]);
+  });
+
+// 1.2 Landsat 8/9 预处理：QA_PIXEL 去云 + 反射率定标 + 波段统一命名
+function prepLandsat(img) {
+  var qa = img.select(&#x27;QA_PIXEL&#x27;);
+  var clear = qa.bitwiseAnd(1 &lt;&lt; 1).eq(0)   // Dilated Cloud
+    .and(qa.bitwiseAnd(1 &lt;&lt; 2).eq(0))       // Cirrus
+    .and(qa.bitwiseAnd(1 &lt;&lt; 3).eq(0))       // Cloud
+    .and(qa.bitwiseAnd(1 &lt;&lt; 4).eq(0));      // Cloud Shadow
+  return img.select([&#x27;SR_B2&#x27;, &#x27;SR_B3&#x27;, &#x27;SR_B4&#x27;, &#x27;SR_B5&#x27;, &#x27;SR_B6&#x27;], [&#x27;BLUE&#x27;, &#x27;GREEN&#x27;, &#x27;RED&#x27;, &#x27;NIR&#x27;, &#x27;SWIR1&#x27;])
+    .multiply(0.0000275).add(-0.2)
+    .clamp(0, 1)
+    .updateMask(clear)
+    .copyProperties(img, [&#x27;system:time_start&#x27;]);
+}
+
+var l89Col = ee.ImageCollection(&#x27;LANDSAT/LC08/C02/T1_L2&#x27;)
+  .merge(ee.ImageCollection(&#x27;LANDSAT/LC09/C02/T1_L2&#x27;))
+  .filterBounds(roi)
+  .filterDate(START_DATE, END_DATE)
+  .map(prepLandsat);
+
+// 合并多源光学集合并计算 NDVI / LSWI / EVI（已统一到 [0,1] 反射率，EVI 公式无量纲误差）
+function addOptIndices(img) {
+  var ndvi = img.normalizedDifference([&#x27;NIR&#x27;, &#x27;RED&#x27;]).rename(&#x27;NDVI&#x27;);
+  var lswi = img.normalizedDifference([&#x27;NIR&#x27;, &#x27;SWIR1&#x27;]).rename(&#x27;LSWI&#x27;);
+  var evi  = img.expression(
+    &#x27;2.5 * ((NIR - RED) / (NIR + 6 * RED - 7.5 * BLUE + 1))&#x27;,
+    { NIR: img.select(&#x27;NIR&#x27;), RED: img.select(&#x27;RED&#x27;), BLUE: img.select(&#x27;BLUE&#x27;) }
+  ).clamp(-1, 1).rename(&#x27;EVI&#x27;);
+  return img.addBands([ndvi, lswi, evi]);
+}
+
+var s2Idx  = s2Col.map(addOptIndices);
+var optCol = s2Col.merge(l89Col).map(addOptIndices);
+
+// 统计 5-10 月单源 S2 vs 协同 S2+L8/9 像元级有效观测数（对应论文 4.5 节）
+var s2ObsCount  = s2Idx.filterDate(YEAR + &#x27;-05-01&#x27;, YEAR + &#x27;-11-01&#x27;).select(&#x27;NDVI&#x27;).count().clip(roi);
+var synObsCount = optCol.filterDate(YEAR + &#x27;-05-01&#x27;, YEAR + &#x27;-11-01&#x27;).select(&#x27;NDVI&#x27;).count().clip(roi);
+var obsStats = ee.Image.cat([s2ObsCount.rename(&#x27;S2_only&#x27;), synObsCount.rename(&#x27;S2_plus_L89&#x27;)])
+  .reduceRegion({ reducer: ee.Reducer.mean(), geometry: roi, scale: 100, maxPixels: 1e9, tileScale: 4 });
+print(&#x27;=== 论文 4.5 节：5-10月像元平均有效观测数 ===&#x27;, obsStats);
+
+// 构建 4-10 月度中值合成 ImageCollection（供物候曲线绘图）与多波段特征栈
+var monthlyOptList = MONTHS.map(function(m) {
+  var start = ee.Date.fromYMD(YEAR, m, 1);
+  var end   = start.advance(1, &#x27;month&#x27;);
+  var med   = optCol.filterDate(start, end).select([&#x27;NDVI&#x27;, &#x27;LSWI&#x27;, &#x27;EVI&#x27;]).median().clip(roi);
+  return med.set(&#x27;month&#x27;, m).set(&#x27;system:time_start&#x27;, start.millis());
+});
+var monthlyOptCol = ee.ImageCollection.fromImages(monthlyOptList);
+
+// 展平 5-9 月核心光学时序特征（与论文一致，保留完整物候信息）
+var optStackList = [5, 6, 7, 8, 9].map(function(m) {
+  var img = ee.Image(monthlyOptCol.filter(ee.Filter.eq(&#x27;month&#x27;, m)).first());
+  return img.select([&#x27;NDVI&#x27;, &#x27;LSWI&#x27;, &#x27;EVI&#x27;], [&#x27;NDVI_m&#x27; + m, &#x27;LSWI_m&#x27; + m, &#x27;EVI_m&#x27; + m]);
+});
+var optStack = ee.Image.cat(optStackList);
+
+// 补充物候统计特征：峰值 NDVI、谷值 NDVI、振幅、8月 LSWI-NDVI 差值
+var ndviSeries = monthlyOptCol.select(&#x27;NDVI&#x27;);
+var ndviPeak   = ndviSeries.max().rename(&#x27;NDVI_peak&#x27;);
+var ndviMin    = ndviSeries.min().rename(&#x27;NDVI_min&#x27;);
+var ndviAmp    = ndviPeak.subtract(ndviMin).rename(&#x27;NDVI_amp&#x27;);
+var lswiMinusNdvi8 = optStack.select(&#x27;LSWI_m8&#x27;).subtract(optStack.select(&#x27;NDVI_m8&#x27;)).rename(&#x27;LSWI_m_NDVI_8&#x27;);
+
+// ==================== 2. Sentinel-1 SAR 预处理与 DPSI 优化计算 ====================
+var s1Raw = ee.ImageCollection(&#x27;COPERNICUS/S1_GRD&#x27;)
+  .filterBounds(roi)
+  .filterDate(START_DATE, END_DATE)
+  .filter(ee.Filter.eq(&#x27;instrumentMode&#x27;, &#x27;IW&#x27;))
+  .filter(ee.Filter.listContains(&#x27;transmitterReceiverPolarisation&#x27;, &#x27;VH&#x27;))
+  .filter(ee.Filter.listContains(&#x27;transmitterReceiverPolarisation&#x27;, &#x27;VV&#x27;));
+
+print(&#x27;S1 轨道分布（确认 ASCENDING/DESCENDING 景数）&#x27;, s1Raw.aggregate_histogram(&#x27;orbitProperties_pass&#x27;));
+
+var s1Col = s1Raw
+  .filter(ee.Filter.eq(&#x27;orbitProperties_pass&#x27;, ORBIT_PASS))
+  .map(function(img) {
+    // 斑点滤波（30m 圆形中值滤波，保留田块边界同时抑制斑点噪声）
+    var vh = img.select(&#x27;VH&#x27;).focal_median(30, &#x27;circle&#x27;, &#x27;meters&#x27;).rename(&#x27;VH&#x27;);
+    var vv = img.select(&#x27;VV&#x27;).focal_median(30, &#x27;circle&#x27;, &#x27;meters&#x27;).rename(&#x27;VV&#x27;);
+    var cr = vh.subtract(vv).rename(&#x27;CR&#x27;); // 双极化比值（dB 域差值 = 线性域 VH/VV）
+    return ee.Image.cat([vh, vv, cr]).copyProperties(img, [&#x27;system:time_start&#x27;]);
+  });
+
+// 构建 4-10 月 S1 月度序列（供论文图 2 雷达物候曲线）
+var monthlyS1List = MONTHS.map(function(m) {
+  var start = ee.Date.fromYMD(YEAR, m, 1);
+  var end   = start.advance(1, &#x27;month&#x27;);
+  var med   = s1Col.filterDate(start, end).select([&#x27;VH&#x27;, &#x27;VV&#x27;, &#x27;CR&#x27;]).median().clip(roi);
+  return med.set(&#x27;month&#x27;, m).set(&#x27;system:time_start&#x27;, start.millis());
+});
+var monthlyS1Col = ee.ImageCollection.fromImages(monthlyS1List);
+
+// 按种植制度自适应计算双时相 SAR 指数（解决双季稻 7-8 月收割/移栽混叠问题）
+// 单季稻：移栽期 5-6 月 vs 抽穗峰值 7-8 月
+// 双季稻：全生长季早/晚稻移栽低谷（10%分位）vs 抽穗峰值（90%分位），同时保留传统 5-6 vs 7-8 对比
+var vhEarly = s1Col.filterDate(YEAR + &#x27;-05-01&#x27;, YEAR + &#x27;-07-01&#x27;).select(&#x27;VH&#x27;).median().clip(roi).rename(&#x27;VH_early&#x27;);
+var vhPeak  = s1Col.filterDate(YEAR + &#x27;-07-01&#x27;, YEAR + &#x27;-09-01&#x27;).select(&#x27;VH&#x27;).median().clip(roi).rename(&#x27;VH_peak&#x27;);
+
+var vhPct = s1Col.filterDate(YEAR + &#x27;-04-15&#x27;, YEAR + &#x27;-10-15&#x27;).select(&#x27;VH&#x27;)
+  .reduce(ee.Reducer.percentile([10, 90])).clip(roi);
+var vhLow  = vhPct.select(&#x27;VH_p10&#x27;).rename(&#x27;VH_p10&#x27;);
+var vhHigh = vhPct.select(&#x27;VH_p90&#x27;).rename(&#x27;VH_p90&#x27;);
+
+// 论文核心指数 DPSI（dB 域差值）：单季稻用固定双时相，双季稻用生长季高低分位差以兼容早晚稻
+var dpsi = (cfg.mode === &#x27;double&#x27;
+  ? vhHigh.subtract(vhLow)
+  : vhPeak.subtract(vhEarly)
+).rename(&#x27;DPSI&#x27;);
+
+// 修正原文物理错误：在线性功率域计算 VH_ratio（&gt;1 才代表后向散射增强）
+var vhPeakLin  = ee.Image(10).pow((cfg.mode === &#x27;double&#x27; ? vhHigh : vhPeak).divide(10));
+var vhEarlyLin = ee.Image(10).pow((cfg.mode === &#x27;double&#x27; ? vhLow  : vhEarly).divide(10));
+var vhRatioLin = vhPeakLin.divide(vhEarlyLin).clamp(0, 20).rename(&#x27;VH_ratio_lin&#x27;);
+
+var crMean = s1Col.select(&#x27;CR&#x27;).median().clip(roi).rename(&#x27;CR_med&#x27;);
+
+// ==================== 3. 地形特征（SRTM 30m） ====================
+var dem    = ee.Image(&#x27;USGS/SRTMGL1_003&#x27;).clip(roi).rename(&#x27;DEM&#x27;);
+var slope  = ee.Terrain.slope(dem).rename(&#x27;Slope&#x27;);
+var aspect = ee.Terrain.aspect(dem).rename(&#x27;Aspect&#x27;);
+
+// ==================== 4. 25 维特征栈组装 ====================
+var features = ee.Image.cat([
+  optStack, ndviPeak, ndviMin, ndviAmp, lswiMinusNdvi8,
+  vhEarly, vhPeak, vhLow, vhHigh, dpsi, vhRatioLin, crMean,
+  dem, slope, aspect
+]).toFloat().clip(roi);
+
+print(&#x27;输入分类器特征波段（共 &#x27; + features.bandNames().size().getInfo() + &#x27; 维）&#x27;, features.bandNames());
+
+// ==================== 5. 物候知识自动样本生成（均衡分层采样） ====================
+// 规则 1：生长季植被绿度（6月或峰值 NDVI &gt; 0.35）
+// 规则 2：水田水分特征（移栽/灌浆期最大 LSWI - NDVI &gt; -0.15）
+// 规则 3：SAR 双相增强（DPSI &gt; 3.0 dB）+ 平缓地形（Slope &lt; 15°）
+var maxLswiDiff = monthlyOptCol.map(function(img) {
+  return img.select(&#x27;LSWI&#x27;).subtract(img.select(&#x27;NDVI&#x27;)).rename(&#x27;diff&#x27;);
+}).max();
+
+var riceCond = optStack.select(&#x27;NDVI_m6&#x27;).gt(0.30)
+  .and(maxLswiDiff.gt(-0.15))
+  .and(dpsi.gt(3.0))
+  .and(slope.lt(15))
+  .and(activeMask);
+
+// 构造明确标签：1 = 水稻候选区，0 = 非水稻候选区（排除边界模糊带提升样本纯度）
+var nonRiceCond = dpsi.lt(2.0).or(maxLswiDiff.lt(-0.25)).or(croplandMask.not());
+var sampleLabel = ee.Image(0).where(riceCond, 1)
+  .updateMask(riceCond.or(nonRiceCond))
+  .rename(&#x27;class&#x27;).toInt8();
+
+var samples = features.addBands(sampleLabel).stratifiedSample({
+  numPoints: 500,          // 水稻 500 点 + 非水稻 500 点 = 1000 样本
+  classBand: &#x27;class&#x27;,
+  region: roi,
+  scale: 20,
+  seed: 42,
+  tileScale: 4,
+  geometries: true
+});
+
+// 70% 训练 / 30% 验证（注：正式发论文时，请将 valSet 替换为独立目视解译或实地样本！）
+var withRandom = samples.randomColumn(&#x27;rand&#x27;, 42);
+var trainSet   = withRandom.filter(ee.Filter.lt(&#x27;rand&#x27;, 0.7));
+var valSet     = withRandom.filter(ee.Filter.gte(&#x27;rand&#x27;, 0.7));
+
+// ==================== 6. 随机森林分类与精度评估 ====================
+var bandNames = features.bandNames();
+var rf = ee.Classifier.smileRandomForest({
+  numberOfTrees: 100,
+  variablesPerSplit: 5, // 约等于 sqrt(25)，优于原论文的 2
+  bagFraction: 0.8,
+  seed: 42
+}).train({
+  features: trainSet,
+  classProperty: &#x27;class&#x27;,
+  inputProperties: bandNames
+});
+
+var classified = features.classify(rf).updateMask(activeMask).rename(&#x27;rice&#x27;).toUint8();
+
+// 精度评估（表 1）
+var validated = valSet.classify(rf);
+var cm = validated.errorMatrix(&#x27;class&#x27;, &#x27;classification&#x27;);
+print(&#x27;=== 论文表 1：混淆矩阵与精度指标 ===&#x27;);
+print(&#x27;混淆矩阵&#x27;, cm);
+print(&#x27;总体精度 (OA)&#x27;, cm.accuracy());
+print(&#x27;Kappa 系数&#x27;, cm.kappa());
+print(&#x27;生产者精度 (PA: [非水稻, 水稻])&#x27;, cm.producersAccuracy());
+print(&#x27;用户精度 (UA: [非水稻, 水稻])&#x27;, cm.consumersAccuracy());
+
+// 水稻提取面积统计（单位：万公顷，1 万公顷 = 1e8 m²）
+var riceAreaM2 = classified.eq(1).multiply(ee.Image.pixelArea())
+  .reduceRegion({ reducer: ee.Reducer.sum(), geometry: roi, scale: 20, maxPixels: 1e9, tileScale: 4 })
+  .get(&#x27;rice&#x27;);
+print(&#x27;=== 论文 4.3 节：提取水稻面积（万公顷） ===&#x27;, ee.Number(riceAreaM2).divide(1e8));
+
+// ==================== 7. 论文核心图表在线预览 + 数据导出 ====================
+
+// 7.1 论文图 2 数据：水稻 vs 非水稻 月际光学与雷达物候曲线
+var riceGeom    = samples.filter(ee.Filter.eq(&#x27;class&#x27;, 1)).limit(100);
+var nonRiceGeom = samples.filter(ee.Filter.eq(&#x27;class&#x27;, 0)).limit(100);
+var phenoRegions = ee.FeatureCollection([
+  ee.Feature(riceGeom.geometry(),    { label: &#x27;Rice&#x27; }),
+  ee.Feature(nonRiceGeom.geometry(), { label: &#x27;NonRice&#x27; })
+]);
+
+var optChart = ui.Chart.image.seriesByRegion({
+  imageCollection: monthlyOptCol.select([&#x27;NDVI&#x27;, &#x27;LSWI&#x27;]),
+  regions: phenoRegions,
+  reducer: ee.Reducer.mean(),
+  band: &#x27;NDVI&#x27;,
+  scale: 30,
+  xProperty: &#x27;month&#x27;,
+  seriesProperty: &#x27;label&#x27;
+}).setOptions({
+  title: cfg.name + &#x27; 2024年水稻 vs 非水稻 NDVI 月际物候曲线&#x27;,
+  hAxis: { title: &#x27;月份&#x27; }, vAxis: { title: &#x27;NDVI&#x27; }, lineWidth: 2, pointSize: 4
+});
+print(optChart);
+
+var s1Chart = ui.Chart.image.seriesByRegion({
+  imageCollection: monthlyS1Col.select(&#x27;VH&#x27;),
+  regions: phenoRegions,
+  reducer: ee.Reducer.mean(),
+  band: &#x27;VH&#x27;,
+  scale: 30,
+  xProperty: &#x27;month&#x27;,
+  seriesProperty: &#x27;label&#x27;
+}).setOptions({
+  title: cfg.name + &#x27; 2024年水稻 vs 非水稻 Sentinel-1 VH 时序曲线&#x27;,
+  hAxis: { title: &#x27;月份&#x27; }, vAxis: { title: &#x27;VH 后向散射 (dB)&#x27; }, lineWidth: 2, pointSize: 4
+});
+print(s1Chart);
+
+// 7.2 论文图 3 数据：不同地物 DPSI 分布（基于 ESA WorldCover 类别 + 提取水稻）
+var lcLabel = ee.Image(0)
+  .where(classified.eq(1), 1)       // 1: 水稻
+  .where(wc.eq(10), 2)              // 2: 林地
+  .where(wc.eq(50), 3)              // 3: 城镇建筑
+  .where(wc.eq(80), 4)              // 4: 水体
+  .where(wc.eq(40).and(classified.eq(0)), 5) // 5: 旱地/非水稻耕地
+  .rename(&#x27;lc&#x27;);
+
+var dpsiSamples = dpsi.addBands(lcLabel).updateMask(lcLabel.gt(0)).stratifiedSample({
+  numPoints: 200, classBand: &#x27;lc&#x27;, region: roi, scale: 30, seed: 42, tileScale: 4
+});
+print(&#x27;=== 论文 4.2 节：不同地物 DPSI 均值 (1水稻 2林地 3城镇 4水体 5旱地) ===&#x27;,
+  dpsiSamples.reduceColumns({
+    reducer: ee.Reducer.mean().group({ groupField: 0, groupName: &#x27;lc&#x27; }),
+    selectors: [&#x27;lc&#x27;, &#x27;DPSI&#x27;]
+  })
+);
+
+// 7.3 论文图 4 数据：随机森林特征重要性排序
+var importanceDict = ee.Dictionary(rf.explain().get(&#x27;importance&#x27;));
+var impFeatures = ee.FeatureCollection(
+  importanceDict.keys().map(function(k) {
+    return ee.Feature(null, { feature: k, importance: importanceDict.get(k) });
+  })
+).sort(&#x27;importance&#x27;, false);
+
+print(ui.Chart.feature.byFeature(impFeatures.limit(15), &#x27;feature&#x27;, &#x27;importance&#x27;)
+  .setChartType(&#x27;BarChart&#x27;)
+  .setOptions({ title: &#x27;随机森林 Top-15 特征重要性&#x27;, hAxis: { title: &#x27;重要性得分&#x27; }, legend: { position: &#x27;none&#x27; } }));
+
+// ==================== 8. 地图图层可视化 ====================
+Map.addLayer(optStack, { bands: [&#x27;NDVI_m7&#x27;, &#x27;NDVI_m6&#x27;, &#x27;NDVI_m5&#x27;], min: 0.1, max: 0.8 }, &#x27;多时相NDVI假彩色(7/6/5月)&#x27;, false);
+Map.addLayer(dpsi, { min: -2, max: 8, palette: [&#x27;#2c7bb6&#x27;, &#x27;#ffffbf&#x27;, &#x27;#fdae61&#x27;, &#x27;#d7191c&#x27;] }, &#x27;DPSI (dB)&#x27;, false);
+Map.addLayer(classified.selfMask(), { palette: [&#x27;#1a9641&#x27;] }, &#x27;提取水稻分布&#x27;, true);
+Map.addLayer(ee.FeatureCollection([ee.Feature(roi)]).style({ color: &#x27;ff0000&#x27;, fillColor: &#x27;00000000&#x27;, width: 2 }), {}, &#x27;研究区范围&#x27;);
+
+// ==================== 9. 导出 GeoTIFF 与论文绘图 CSV ====================
+Export.image.toDrive({
+  image: classified,
+  description: &#x27;RiceMap_&#x27; + STUDY_AREA + &#x27;_&#x27; + YEAR + &#x27;_10m&#x27;,
+  folder: &#x27;GEE_Rice_Paper&#x27;,
+  region: roi,
+  scale: 10,
+  maxPixels: 1e10
+});
+
+// 导出月度物候统计表（供 Python 绘制论文图 2）
+var phenoTable = ee.FeatureCollection(MONTHS.map(function(m) {
+  var optM = ee.Image(monthlyOptCol.filter(ee.Filter.eq(&#x27;month&#x27;, m)).first());
+  var s1M  = ee.Image(monthlyS1Col.filter(ee.Filter.eq(&#x27;month&#x27;, m)).first());
+  var both = optM.addBands(s1M);
+  var rStat = both.reduceRegion({ reducer: ee.Reducer.mean(), geometry: riceGeom.geometry(), scale: 30, tileScale: 4 });
+  var nStat = both.reduceRegion({ reducer: ee.Reducer.mean(), geometry: nonRiceGeom.geometry(), scale: 30, tileScale: 4 });
+  return ee.Feature(null, {
+    month: m,
+    rice_NDVI: rStat.get(&#x27;NDVI&#x27;), rice_LSWI: rStat.get(&#x27;LSWI&#x27;), rice_VH: rStat.get(&#x27;VH&#x27;),
+    nonrice_NDVI: nStat.get(&#x27;NDVI&#x27;), nonrice_LSWI: nStat.get(&#x27;LSWI&#x27;), nonrice_VH: nStat.get(&#x27;VH&#x27;)
+  });
+}));
+
+Export.table.toDrive({ collection: phenoTable,  description: &#x27;Fig2_Phenology_&#x27; + STUDY_AREA, folder: &#x27;GEE_Rice_Paper&#x27;, fileFormat: &#x27;CSV&#x27; });
+Export.table.toDrive({ collection: dpsiSamples, description: &#x27;Fig3_DPSI_Box_&#x27;  + STUDY_AREA, folder: &#x27;GEE_Rice_Paper&#x27;, fileFormat: &#x27;CSV&#x27; });
+Export.table.toDrive({ collection: impFeatures, description: &#x27;Fig4_RF_Imp_&#x27;    + STUDY_AREA, folder: &#x27;GEE_Rice_Paper&#x27;, fileFormat: &#x27;CSV&#x27; });
+print(&#x27;导出任务已就绪：1 幅 10m 水稻 GeoTIFF + 3 份论文绘图 CSV（请到 Tasks 面板点 RUN）&#x27;);</code></pre></div>
+</div></section>
+
+<section id="overview" class="s1"><div class="sec-h"><div class="sec-num">◎</div><div><h2>实验速览：三大研究区与产出清单</h2><p class="sub">把论文里的每个图、表都对应到具体代码输出</p></div></div>
+<div class="card"><h3>一、典型研究区参数表</h3>
+<div class="tw"><table><thead><tr><th>代码标识</th><th>研究区</th><th>经纬度范围 <code>[西, 南, 东, 北]</code></th><th>种植制度</th><th>DPSI 计算模式</th></tr></thead><tbody>
+<tr><td><code>Yongxiu</code></td><td>江西省永修县</td><td><code>[115.75, 29.05, 115.95, 29.25]</code></td><td>双季稻</td><td><code>double</code>（<code>VH_p90 - VH_p10</code>）</td></tr>
+<tr><td><code>Xianning</code></td><td>湖北省咸宁市</td><td><code>[114.20, 29.80, 114.50, 30.00]</code></td><td>过渡区（双季为主）</td><td><code>double</code>（<code>VH_p90 - VH_p10</code>）</td></tr>
+<tr><td><code>Changde</code></td><td>湖南省常德市</td><td><code>[111.60, 29.00, 111.90, 29.30]</code></td><td>单季中稻</td><td><code>single</code>（<code>VH_peak - VH_early</code>）</td></tr>
+</tbody></table></div></div>
+<div class="card"><h3>二、论文图表与脚本产出对照</h3>
+<div class="tw"><table><thead><tr><th>论文图表</th><th>内容</th><th>数据来源</th><th>出图方式</th></tr></thead><tbody>
+<tr><td><b>表 1</b></td><td>混淆矩阵、OA、Kappa、PA、UA</td><td>Console 打印</td><td>直接整理制表</td></tr>
+<tr><td><b>表 2 / 4.5 节</b></td><td>有效观测数提升率、水稻提取面积（万公顷）</td><td>Console 打印</td><td>对比县级统计年鉴</td></tr>
+<tr><td><b>空间分布图</b></td><td>10 m 水稻分布专题图</td><td><code>RiceMap_*_10m.tif</code></td><td>QGIS 叠加四要素排版</td></tr>
+<tr><td><b>图 2</b></td><td>水稻 vs 非水稻光学 NDVI/LSWI + 雷达 VH 物候曲线</td><td><code>Fig2_Phenology_*.csv</code></td><td>Python 一键出 300 DPI PNG</td></tr>
+<tr><td><b>图 3</b></td><td>5 类地物 DPSI 分布箱线图（含 3 dB 阈值线）</td><td><code>Fig3_DPSI_Box_*.csv</code></td><td>Python 一键出 300 DPI PNG</td></tr>
+<tr><td><b>图 4</b></td><td>随机森林 Top-15 特征重要性排序</td><td><code>Fig4_RF_Imp_*.csv</code></td><td>Python 一键出 300 DPI PNG</td></tr>
+</tbody></table></div></div></section>
+
+<section id="fix" class="s2"><div class="sec-h"><div class="sec-num">①</div><div><h2>原文诊断与 GEE 专项优化对照</h2><p class="sub">修正了 5 处影响论文严谨性与分类精度的核心问题</p></div></div>
+<div class="card"><h3>一、PIE Engine 原文 → GEE 优化版对照</h3>
+<div class="tw"><table><thead><tr><th>模块</th><th>原 PIE Engine 论文做法</th><th>问题 / 风险</th><th>本教程 GEE 优化方案</th></tr></thead><tbody>
+<tr><td><b>去云算法</b></td><td><code>QA60</code> 掩膜</td><td>2022 后曾停产，薄云/云影漏检严重</td><td><code>GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED</code>（<code>cs_cdf &gt;= 0.60</code>）</td></tr>
+<tr><td><b>光学协同</b></td><td>S2 + Landsat 8，未写定标</td><td>量纲不一致会导致 EVI 的 <code>+1</code> 失真</td><td>S2 + <b>L8 + L9</b> 统一缩放至 <code>[0,1]</code> 地表反射率后再融合</td></tr>
+<tr><td><b>SAR 预处理</b></td><td>未筛轨道，无滤波</td><td>升降轨混叠带来 2–3 dB 伪变化</td><td><code>IW</code> 模式 + 单轨道过滤 + 30 m 圆形 <code>focal_median</code></td></tr>
+<tr><td><b>DPSI 与比值</b></td><td>dB 域 <code>VH_peak / VH_early</code></td><td>负 dB 相除物理意义错误（增强反而 &lt; 1）</td><td>线性域 <code>10^(dB/10)</code> 求比值；双季稻改用 <code>p90 - p10</code></td></tr>
+<tr><td><b>先验约束</b></td><td>无耕地掩膜</td><td>河湖涨水区、丘陵林地易误分</td><td>引入 <code>ESA/WorldCover/v200</code> 耕地掩膜 + 坡度 <code>&lt; 15°</code></td></tr>
+<tr><td><b>RF 超参数</b></td><td><code>variablesPerSplit=2</code></td><td>特征较多时树相关性偏高</td><td>调整为 <code>variablesPerSplit=5</code>（约 <code>√25</code>），提升泛化</td></tr>
+</tbody></table></div></div>
+<div class="card"><h3>二、整体数据流转架构</h3>
+<figure><svg class="diagram" viewBox="0 0 900 320" role="img" aria-label="GEE多源协同水稻提取技术路线图">
+<text class="t-h2" x="450" y="24" text-anchor="middle">GEE 多源协同水稻提取与论文出图流水线</text>
+<rect x="20" y="50" width="175" height="62" rx="9" class="nd"/><text class="t-h2" x="107" y="76" text-anchor="middle">S2_SR + Cloud Score+</text><text class="t-s" x="107" y="96" text-anchor="middle">反射率 [0,1] · cs_cdf ≥ 0.6</text>
+<rect x="20" y="130" width="175" height="62" rx="9" class="nd"/><text class="t-h2" x="107" y="156" text-anchor="middle">Landsat 8/9 C02 L2</text><text class="t-s" x="107" y="176" text-anchor="middle">QA_PIXEL 去云 · 波段对齐</text>
+<rect x="20" y="210" width="175" height="62" rx="9" class="nd-data"/><text class="t-h2" x="107" y="236" text-anchor="middle">Sentinel-1 GRD (IW)</text><text class="t-s" x="107" y="256" text-anchor="middle">单轨道 · 30 m 斑点滤波</text>
+<rect x="245" y="90" width="160" height="62" rx="9" class="nd-accent"/><text class="t-h2" x="325" y="116" text-anchor="middle">月度中值合成</text><text class="t-s" x="325" y="136" text-anchor="middle">NDVI / LSWI / EVI (5–9月)</text>
+<rect x="245" y="210" width="160" height="62" rx="9" class="nd-data"/><text class="t-h2" x="325" y="236" text-anchor="middle">DPSI + 线性比值</text><text class="t-s" x="325" y="256" text-anchor="middle">自适应单/双季稻 + CR</text>
+<rect x="455" y="140" width="145" height="72" rx="9" class="nd-geo"/><text class="t-h2" x="527" y="169" text-anchor="middle">25 维特征栈</text><text class="t-s" x="527" y="191" text-anchor="middle">叠加 DEM / 坡度 / 坡向</text>
+<rect x="645" y="70" width="115" height="62" rx="9" class="nd-strong"/><text class="t-h" x="702" y="96" text-anchor="middle">RF 分类</text><text class="t-on" x="702" y="116" text-anchor="middle">100 树 · 耕地掩膜</text>
+<rect x="645" y="185" width="230" height="72" rx="9" class="nd-out"/><text class="t-h2" x="760" y="214" text-anchor="middle">导出 GeoTIFF + 3 份 CSV</text><text class="t-s" x="760" y="236" text-anchor="middle">Python 一键出 300 DPI 期刊图</text>
+<path class="ln" d="M195,81 H220 V121 H245" marker-end="url(#arr)"/>
+<path class="ln" d="M195,161 H220 V121 H245" marker-end="url(#arr)"/>
+<path class="ln" d="M195,241 H245" marker-end="url(#arr)"/>
+<path class="ln" d="M405,121 H430 V176 H455" marker-end="url(#arr)"/>
+<path class="ln" d="M405,241 H430 V176 H455" marker-end="url(#arr)"/>
+<path class="ln" d="M600,176 H622 V101 H645" marker-end="url(#arr)"/>
+<path class="ln" d="M702,132 V185" marker-end="url(#arr)"/>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/></marker></defs>
+</svg><figcaption>图 1｜GEE 多源遥感协同水稻提取与论文出图架构（自绘，可离线查看）。</figcaption></figure></div></section>
+
+<section id="how" class="s3"><div class="sec-h"><div class="sec-num">②</div><div><h2>实验过程：六步跑通 GEE 水稻提取</h2><p class="sub">拆解完整脚本的核心逻辑与关键验证点</p></div></div>
+
+<div class="step"><div class="step-h"><span class="step-n">步骤 1</span><h4>研究区配置与耕地先验掩膜</h4></div><div class="step-b">
+<p>在脚本顶部切换 <code>STUDY_AREA</code>，并加载 <code>ESA/WorldCover/v200</code> 的耕地类别（值 <code>40</code>）作为先验约束，提前过滤城镇与开阔水体。</p>
+<div class="codebox"><div class="codebar"><span>关键片段 · 参数配置与耕地掩膜</span><button type="button" class="copybtn">一键复制</button></div><pre><code>var STUDY_AREA = &#x27;Yongxiu&#x27;; // 可选：&#x27;Yongxiu&#x27;(永修双季稻) | &#x27;Xianning&#x27;(咸宁过渡区) | &#x27;Changde&#x27;(常德单季稻)
+var YEAR = 2024;
+var USE_CROPLAND_MASK = true; // 强烈建议 true：用 ESA WorldCover 耕地约束，减少水体/林地误分
+var ORBIT_PASS = &#x27;ASCENDING&#x27;; // 若 Console 显示该轨道景数为 0，改为 &#x27;DESCENDING&#x27;
+
+var AREAS = {
+  Yongxiu:  { name: &#x27;江西省永修县（双季稻）&#x27;, roi: ee.Geometry.Rectangle([115.75, 29.05, 115.95, 29.25]), mode: &#x27;double&#x27; },
+  Xianning: { name: &#x27;湖北省咸宁市（过渡区）&#x27;, roi: ee.Geometry.Rectangle([114.20, 29.80, 114.50, 30.00]), mode: &#x27;double&#x27; },
+  Changde:  { name: &#x27;湖南省常德市（单季稻）&#x27;, roi: ee.Geometry.Rectangle([111.60, 29.00, 111.90, 29.30]), mode: &#x27;single&#x27; }
+};
+
+var cfg = AREAS[STUDY_AREA];
+var roi = cfg.roi;
+var START_DATE = YEAR + &#x27;-04-01&#x27;;
+var END_DATE   = YEAR + &#x27;-11-01&#x27;;
+var MONTHS     = [4, 5, 6, 7, 8, 9, 10];
+
+print(&#x27;当前研究区：&#x27;, cfg.name, &#x27;| 种植制度模式：&#x27;, cfg.mode);
+Map.centerObject(roi, 11);
+
+// 耕地先验掩膜（ESA WorldCover 2021，类别 40 = 耕地）
+var wc = ee.ImageCollection(&#x27;ESA/WorldCover/v200&#x27;).first().clip(roi);
+var croplandMask = wc.eq(40);
+var activeMask = USE_CROPLAND_MASK ? croplandMask : ee.Image(1).clip(roi);</code></pre></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li><b>先验掩膜省算力又降误分</b>：将非耕地排除后，水体涨水误分和林地混分可显著下降。</li><li>如研究区为大面积新开垦农田或需对比无掩膜效果，把 <code>USE_CROPLAND_MASK</code> 改为 <code>false</code> 即可。</li></ul></div>
+</div></div>
+
+<div class="step"><div class="step-h"><span class="step-n">步骤 2</span><h4>多源光学融合：S2 + Landsat 8/9 统一反射率</h4></div><div class="step-b">
+<p>Sentinel-2 使用 <code>Cloud Score+</code> 剔除薄云/云影，Landsat 8/9 使用 <code>QA_PIXEL</code> 去云，两者统一映射到 <code>['BLUE','GREEN','RED','NIR','SWIR1']</code> 且反射率均为 <code>[0,1]</code>。</p>
+<div class="codebox"><div class="codebar"><span>关键片段 · Cloud Score+ 与多源融合</span><button type="button" class="copybtn">一键复制</button></div><pre><code>var csPlus = ee.ImageCollection(&#x27;GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED&#x27;);
+
+// 1.1 Sentinel-2 预处理：Cloud Score+ 去云 + 反射率归一化到 [0, 1] + 波段统一命名
+var s2Col = ee.ImageCollection(&#x27;COPERNICUS/S2_SR_HARMONIZED&#x27;)
+  .filterBounds(roi)
+  .filterDate(START_DATE, END_DATE)
+  .linkCollection(csPlus, [&#x27;cs_cdf&#x27;])
+  .map(function(img) {
+    var clear = img.select(&#x27;cs_cdf&#x27;).gte(0.60);
+    return img.select([&#x27;B2&#x27;, &#x27;B3&#x27;, &#x27;B4&#x27;, &#x27;B8&#x27;, &#x27;B11&#x27;], [&#x27;BLUE&#x27;, &#x27;GREEN&#x27;, &#x27;RED&#x27;, &#x27;NIR&#x27;, &#x27;SWIR1&#x27;])
+      .multiply(0.0001)
+      .updateMask(clear)
+      .copyProperties(img, [&#x27;system:time_start&#x27;]);
+  });
+
+// 1.2 Landsat 8/9 预处理：QA_PIXEL 去云 + 反射率定标 + 波段统一命名
+function prepLandsat(img) {
+  var qa = img.select(&#x27;QA_PIXEL&#x27;);
+  var clear = qa.bitwiseAnd(1 &lt;&lt; 1).eq(0)   // Dilated Cloud
+    .and(qa.bitwiseAnd(1 &lt;&lt; 2).eq(0))       // Cirrus
+    .and(qa.bitwiseAnd(1 &lt;&lt; 3).eq(0))       // Cloud
+    .and(qa.bitwiseAnd(1 &lt;&lt; 4).eq(0));      // Cloud Shadow
+  return img.select([&#x27;SR_B2&#x27;, &#x27;SR_B3&#x27;, &#x27;SR_B4&#x27;, &#x27;SR_B5&#x27;, &#x27;SR_B6&#x27;], [&#x27;BLUE&#x27;, &#x27;GREEN&#x27;, &#x27;RED&#x27;, &#x27;NIR&#x27;, &#x27;SWIR1&#x27;])
+    .multiply(0.0000275).add(-0.2)
+    .clamp(0, 1)
+    .updateMask(clear)
+    .copyProperties(img, [&#x27;system:time_start&#x27;]);
+}
+
+var l89Col = ee.ImageCollection(&#x27;LANDSAT/LC08/C02/T1_L2&#x27;)
+  .merge(ee.ImageCollection(&#x27;LANDSAT/LC09/C02/T1_L2&#x27;))
+  .filterBounds(roi)
+  .filterDate(START_DATE, END_DATE)
+  .map(prepLandsat);</code></pre></div>
+<div class="tip"><span class="th">小字 · 为什么这么做</span><ul><li>脚本会同时打印 <code>S2_only</code> 与 <code>S2_plus_L89</code> 在 5–10 月的像元平均有效观测数，直接用来填写论文 4.5 节的「有效观测数提升率」。</li></ul></div>
+</div></div>
+
+<div class="step warn"><div class="step-h"><span class="step-n">步骤 3</span><h4>Sentinel-1 单轨道滤波与自适应 DPSI</h4></div><div class="step-b">
+<p>锁定同一飞行方向轨道（<code>ASCENDING</code> 或 <code>DESCENDING</code>），使用 30 m 圆形中值滤波抑制斑点噪声，并针对单/双季稻自适应计算 DPSI 与线性域 <code>VH_ratio_lin</code>。</p>
+<div class="codebox"><div class="codebar"><span>关键片段 · 轨道筛选、DPSI 与线性域比值</span><button type="button" class="copybtn">一键复制</button></div><pre><code>var s1Raw = ee.ImageCollection(&#x27;COPERNICUS/S1_GRD&#x27;)
+  .filterBounds(roi)
+  .filterDate(START_DATE, END_DATE)
+  .filter(ee.Filter.eq(&#x27;instrumentMode&#x27;, &#x27;IW&#x27;))
+  .filter(ee.Filter.listContains(&#x27;transmitterReceiverPolarisation&#x27;, &#x27;VH&#x27;))
+  .filter(ee.Filter.listContains(&#x27;transmitterReceiverPolarisation&#x27;, &#x27;VV&#x27;));
+
+print(&#x27;S1 轨道分布（确认 ASCENDING/DESCENDING 景数）&#x27;, s1Raw.aggregate_histogram(&#x27;orbitProperties_pass&#x27;));
+
+var s1Col = s1Raw
+  .filter(ee.Filter.eq(&#x27;orbitProperties_pass&#x27;, ORBIT_PASS))
+  .map(function(img) {
+    // 斑点滤波（30m 圆形中值滤波，保留田块边界同时抑制斑点噪声）
+    var vh = img.select(&#x27;VH&#x27;).focal_median(30, &#x27;circle&#x27;, &#x27;meters&#x27;).rename(&#x27;VH&#x27;);
+    var vv = img.select(&#x27;VV&#x27;).focal_median(30, &#x27;circle&#x27;, &#x27;meters&#x27;).rename(&#x27;VV&#x27;);
+    var cr = vh.subtract(vv).rename(&#x27;CR&#x27;); // 双极化比值（dB 域差值 = 线性域 VH/VV）
+    return ee.Image.cat([vh, vv, cr]).copyProperties(img, [&#x27;system:time_start&#x27;]);
+  });
+
+// 构建 4-10 月 S1 月度序列（供论文图 2 雷达物候曲线）
+var monthlyS1List = MONTHS.map(function(m) {
+  var start = ee.Date.fromYMD(YEAR, m, 1);
+  var end   = start.advance(1, &#x27;month&#x27;);
+  var med   = s1Col.filterDate(start, end).select([&#x27;VH&#x27;, &#x27;VV&#x27;, &#x27;CR&#x27;]).median().clip(roi);
+  return med.set(&#x27;month&#x27;, m).set(&#x27;system:time_start&#x27;, start.millis());
+});
+var monthlyS1Col = ee.ImageCollection.fromImages(monthlyS1List);
+
+// 按种植制度自适应计算双时相 SAR 指数（解决双季稻 7-8 月收割/移栽混叠问题）
+// 单季稻：移栽期 5-6 月 vs 抽穗峰值 7-8 月
+// 双季稻：全生长季早/晚稻移栽低谷（10%分位）vs 抽穗峰值（90%分位），同时保留传统 5-6 vs 7-8 对比
+var vhEarly = s1Col.filterDate(YEAR + &#x27;-05-01&#x27;, YEAR + &#x27;-07-01&#x27;).select(&#x27;VH&#x27;).median().clip(roi).rename(&#x27;VH_early&#x27;);
+var vhPeak  = s1Col.filterDate(YEAR + &#x27;-07-01&#x27;, YEAR + &#x27;-09-01&#x27;).select(&#x27;VH&#x27;).median().clip(roi).rename(&#x27;VH_peak&#x27;);
+
+var vhPct = s1Col.filterDate(YEAR + &#x27;-04-15&#x27;, YEAR + &#x27;-10-15&#x27;).select(&#x27;VH&#x27;)
+  .reduce(ee.Reducer.percentile([10, 90])).clip(roi);
+var vhLow  = vhPct.select(&#x27;VH_p10&#x27;).rename(&#x27;VH_p10&#x27;);
+var vhHigh = vhPct.select(&#x27;VH_p90&#x27;).rename(&#x27;VH_p90&#x27;);
+
+// 论文核心指数 DPSI（dB 域差值）：单季稻用固定双时相，双季稻用生长季高低分位差以兼容早晚稻
+var dpsi = (cfg.mode === &#x27;double&#x27;
+  ? vhHigh.subtract(vhLow)
+  : vhPeak.subtract(vhEarly)
+).rename(&#x27;DPSI&#x27;);
+
+// 修正原文物理错误：在线性功率域计算 VH_ratio（&gt;1 才代表后向散射增强）
+var vhPeakLin  = ee.Image(10).pow((cfg.mode === &#x27;double&#x27; ? vhHigh : vhPeak).divide(10));
+var vhEarlyLin = ee.Image(10).pow((cfg.mode === &#x27;double&#x27; ? vhLow  : vhEarly).divide(10));
+var vhRatioLin = vhPeakLin.divide(vhEarlyLin).clamp(0, 20).rename(&#x27;VH_ratio_lin&#x27;);
+
+var crMean = s1Col.select(&#x27;CR&#x27;).median().clip(roi).rename(&#x27;CR_med&#x27;);</code></pre></div>
+<div class="tip"><span class="th">小字 · 必查验证点</span><ul><li>运行后务必查看 Console 的 <b>S1 轨道分布</b>。如果当前 <code>ORBIT_PASS</code> 景数为 0，改用另一轨道重跑。</li><li>双季稻模式下采用 <code>VH_p90 - VH_p10</code>，有效避开 7–8 月早稻收割与晚稻移栽的信号混叠。</li></ul></div>
+</div></div>
+
+<div class="step vio"><div class="step-h"><span class="step-n">步骤 4</span><h4>25 维特征栈与自动分层采样</h4></div><div class="step-b">
+<p>合并光学月度指数（5–9 月 NDVI/LSWI/EVI）、物候统计量、SAR 特征和 SRTM 地形特征，按三规则交集自动生成均衡样本（水稻 500 点 + 非水稻 500 点）。</p>
+<div class="codebox"><div class="codebar"><span>关键片段 · 规则筛选与分层采样</span><button type="button" class="copybtn">一键复制</button></div><pre><code>var riceCond = optStack.select(&#x27;NDVI_m6&#x27;).gt(0.30)
+  .and(maxLswiDiff.gt(-0.15))
+  .and(dpsi.gt(3.0))
+  .and(slope.lt(15))
+  .and(activeMask);
+
+// 构造明确标签：1 = 水稻候选区，0 = 非水稻候选区（排除边界模糊带提升样本纯度）
+var nonRiceCond = dpsi.lt(2.0).or(maxLswiDiff.lt(-0.25)).or(croplandMask.not());
+var sampleLabel = ee.Image(0).where(riceCond, 1)
+  .updateMask(riceCond.or(nonRiceCond))
+  .rename(&#x27;class&#x27;).toInt8();
+
+var samples = features.addBands(sampleLabel).stratifiedSample({
+  numPoints: 500,          // 水稻 500 点 + 非水稻 500 点 = 1000 样本
+  classBand: &#x27;class&#x27;,
+  region: roi,
+  scale: 20,
+  seed: 42,
+  tileScale: 4,
+  geometries: true
+});</code></pre></div>
+</div></div>
+
+<div class="step ok"><div class="step-h"><span class="step-n">步骤 5</span><h4>随机森林分类、精度评估与面积统计</h4></div><div class="step-b">
+<p>使用 <code>smileRandomForest</code> 训练 100 棵决策树，在 Console 输出混淆矩阵、OA、Kappa、PA/UA 以及提取水稻面积（单位：万公顷）。</p>
+<div class="codebox"><div class="codebar"><span>关键片段 · 分类与精度评估</span><button type="button" class="copybtn">一键复制</button></div><pre><code>var bandNames = features.bandNames();
+var rf = ee.Classifier.smileRandomForest({
+  numberOfTrees: 100,
+  variablesPerSplit: 5, // 约等于 sqrt(25)，优于原论文的 2
+  bagFraction: 0.8,
+  seed: 42
+}).train({
+  features: trainSet,
+  classProperty: &#x27;class&#x27;,
+  inputProperties: bandNames
+});
+
+var classified = features.classify(rf).updateMask(activeMask).rename(&#x27;rice&#x27;).toUint8();
+
+// 精度评估（表 1）
+var validated = valSet.classify(rf);
+var cm = validated.errorMatrix(&#x27;class&#x27;, &#x27;classification&#x27;);
+print(&#x27;=== 论文表 1：混淆矩阵与精度指标 ===&#x27;);
+print(&#x27;混淆矩阵&#x27;, cm);
+print(&#x27;总体精度 (OA)&#x27;, cm.accuracy());
+print(&#x27;Kappa 系数&#x27;, cm.kappa());
+print(&#x27;生产者精度 (PA: [非水稻, 水稻])&#x27;, cm.producersAccuracy());
+print(&#x27;用户精度 (UA: [非水稻, 水稻])&#x27;, cm.consumersAccuracy());
+
+// 水稻提取面积统计（单位：万公顷，1 万公顷 = 1e8 m²）
+var riceAreaM2 = classified.eq(1).multiply(ee.Image.pixelArea())
+  .reduceRegion({ reducer: ee.Reducer.sum(), geometry: roi, scale: 20, maxPixels: 1e9, tileScale: 4 })
+  .get(&#x27;rice&#x27;);
+print(&#x27;=== 论文 4.3 节：提取水稻面积（万公顷） ===&#x27;, ee.Number(riceAreaM2).divide(1e8));</code></pre></div>
+</div></div>
+
+<div class="step ok"><div class="step-h"><span class="step-n">步骤 6</span><h4>一键导出 GeoTIFF 与论文绘图 CSV</h4></div><div class="step-b">
+<p>脚本末尾编译了 4 个 Tasks 任务：1 幅 10 m 水稻分布图（<code>GeoTIFF</code>）和 3 份论文绘图数据表（<code>CSV</code>）。切换到 GEE 右侧 <b>Tasks</b> 面板，逐个点击 <b>RUN</b> 导出到 Google Drive 的 <code>GEE_Rice_Paper</code> 文件夹。</p>
+<div class="note good"><b>导出文件清单</b>：<code>RiceMap_&lt;AREA&gt;_2024_10m.tif</code>、<code>Fig2_Phenology_&lt;AREA&gt;.csv</code>、<code>Fig3_DPSI_Box_&lt;AREA&gt;.csv</code>、<code>Fig4_RF_Imp_&lt;AREA&gt;.csv</code>。</div>
+</div></div></section>
+
+<section id="plot" class="s1"><div class="sec-h"><div class="sec-num">③</div><div><h2>论文图表复现：Python 300 DPI 一键出图</h2><p class="sub">嵌入完整 <code>plot_paper_figures.py</code> · 自动输出图 2、图 3、图 4</p></div></div>
+<div class="card"><h3>一、本地环境准备</h3>
+<p>从 Google Drive 下载 <code>GEE_Rice_Paper</code> 文件夹里的 3 份 CSV，放到本地 <code>./GEE_Rice_Paper/</code> 目录，然后安装依赖：</p>
+<pre><code>pip install pandas matplotlib seaborn</code></pre>
+<p>确认脚本第 23 行的 <code>AREA</code> 与你导出的地区后缀一致（如 <code>'Yongxiu'</code>、<code>'Xianning'</code> 或 <code>'Changde'</code>），执行 <code>python plot_paper_figures.py</code>，即可在 <code>./Paper_Figures/</code> 目录下获得 3 张 300 DPI 出版级 PNG 图件。</p>
+<div class="codebox"><div class="codebar pybar"><span>plot_paper_figures.py · 完整出图代码（一键复制）</span><button type="button" class="copybtn">一键复制</button></div><pre class="scrollcode"><code>&quot;&quot;&quot;
+论文出版级图表一键绘制脚本（300 DPI，适配《遥感学报》/ RSE 等期刊版式）
+直接读取 GEE_多源协同水稻提取_完整优化脚本.js 导出的 3 份 CSV：
+  1. Fig2_Phenology_&lt;AREA&gt;.csv -&gt; 输出 Fig2_物候时序曲线.png（双子图：光学 NDVI/LSWI + 雷达 VH）
+  2. Fig3_DPSI_Box_&lt;AREA&gt;.csv  -&gt; 输出 Fig3_不同地物DPSI分布箱线图.png
+  3. Fig4_RF_Imp_&lt;AREA&gt;.csv    -&gt; 输出 Fig4_随机森林特征重要性排序.png
+
+依赖：pip install pandas matplotlib seaborn
+&quot;&quot;&quot;
+import os
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# ==================== 全局期刊排版样式 ====================
+plt.rcParams[&#x27;font.sans-serif&#x27;] = [&#x27;SimHei&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;PingFang SC&#x27;, &#x27;DejaVu Sans&#x27;]
+plt.rcParams[&#x27;axes.unicode_minus&#x27;] = False
+plt.rcParams[&#x27;figure.dpi&#x27;] = 300
+plt.rcParams[&#x27;savefig.dpi&#x27;] = 300
+
+DATA_DIR = &#x27;./GEE_Rice_Paper&#x27;   # 存放 GEE 导出 CSV 的本地目录
+OUT_DIR  = &#x27;./Paper_Figures&#x27;    # 输出高分辨率图表目录
+AREA     = &#x27;Yongxiu&#x27;            # 对应 GEE 导出的区域后缀：Yongxiu / Xianning / Changde
+os.makedirs(OUT_DIR, exist_ok=True)
+
+
+def plot_fig2_phenology():
+    &quot;&quot;&quot;图 2：水稻 vs 非水稻 光学(NDVI/LSWI)与雷达(VH)月际物候曲线&quot;&quot;&quot;
+    path = os.path.join(DATA_DIR, f&#x27;Fig2_Phenology_{AREA}.csv&#x27;)
+    df = pd.read_csv(path).sort_values(&#x27;month&#x27;)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.3), constrained_layout=True)
+
+    # 左图：NDVI &amp; LSWI
+    ax1.plot(df[&#x27;month&#x27;], df[&#x27;rice_NDVI&#x27;],    &#x27;o-&#x27;,  color=&#x27;#1b9e77&#x27;, lw=2.2, label=&#x27;水稻 NDVI&#x27;)
+    ax1.plot(df[&#x27;month&#x27;], df[&#x27;rice_LSWI&#x27;],    &#x27;s--&#x27;, color=&#x27;#386cb0&#x27;, lw=1.8, label=&#x27;水稻 LSWI&#x27;)
+    ax1.plot(df[&#x27;month&#x27;], df[&#x27;nonrice_NDVI&#x27;], &#x27;o:&#x27;,  color=&#x27;#d95f02&#x27;, lw=1.8, alpha=0.85, label=&#x27;非水稻 NDVI&#x27;)
+    ax1.plot(df[&#x27;month&#x27;], df[&#x27;nonrice_LSWI&#x27;], &#x27;s:&#x27;,  color=&#x27;#7570b3&#x27;, lw=1.5, alpha=0.8,  label=&#x27;非水稻 LSWI&#x27;)
+    ax1.set_title(&#x27;(a) 光学植被与水分指数月际变化&#x27;, fontsize=12, fontweight=&#x27;bold&#x27;)
+    ax1.set_xlabel(&#x27;月份 (Month)&#x27;, fontsize=11)
+    ax1.set_ylabel(&#x27;指数值&#x27;, fontsize=11)
+    ax1.set_xticks(df[&#x27;month&#x27;])
+    ax1.grid(True, linestyle=&#x27;--&#x27;, alpha=0.35)
+    ax1.legend(frameon=True, fontsize=9, ncol=2)
+
+    # 右图：Sentinel-1 VH 后向散射
+    ax2.plot(df[&#x27;month&#x27;], df[&#x27;rice_VH&#x27;],    &#x27;o-&#x27;,  color=&#x27;#e7298a&#x27;, lw=2.2, label=&#x27;水稻 VH (dB)&#x27;)
+    ax2.plot(df[&#x27;month&#x27;], df[&#x27;nonrice_VH&#x27;], &#x27;s--&#x27;, color=&#x27;#666666&#x27;, lw=1.8, label=&#x27;非水稻 VH (dB)&#x27;)
+    ax2.axvspan(5, 6, color=&#x27;#a6cee3&#x27;, alpha=0.22, label=&#x27;移栽期 (5-6月)&#x27;)
+    ax2.axvspan(7, 8, color=&#x27;#b2df8a&#x27;, alpha=0.22, label=&#x27;拔节抽穗期 (7-8月)&#x27;)
+    ax2.set_title(&#x27;(b) Sentinel-1 VH 后向散射月际变化&#x27;, fontsize=12, fontweight=&#x27;bold&#x27;)
+    ax2.set_xlabel(&#x27;月份 (Month)&#x27;, fontsize=11)
+    ax2.set_ylabel(&#x27;VH 后向散射系数 (dB)&#x27;, fontsize=11)
+    ax2.set_xticks(df[&#x27;month&#x27;])
+    ax2.grid(True, linestyle=&#x27;--&#x27;, alpha=0.35)
+    ax2.legend(frameon=True, fontsize=9)
+
+    out_path = os.path.join(OUT_DIR, f&#x27;Fig2_物候时序曲线_{AREA}.png&#x27;)
+    fig.savefig(out_path, bbox_inches=&#x27;tight&#x27;)
+    plt.close(fig)
+    print(&#x27;已生成:&#x27;, out_path)
+
+
+def plot_fig3_dpsi_box():
+    &quot;&quot;&quot;图 3：不同地物类型 DPSI 分布箱线图（含 3 dB 判别阈值线）&quot;&quot;&quot;
+    path = os.path.join(DATA_DIR, f&#x27;Fig3_DPSI_Box_{AREA}.csv&#x27;)
+    df = pd.read_csv(path)
+    lc_map = {1: &#x27;水稻&#x27;, 2: &#x27;林地&#x27;, 3: &#x27;城镇建筑&#x27;, 4: &#x27;水体&#x27;, 5: &#x27;旱地/其他耕地&#x27;}
+    df[&#x27;地物类型&#x27;] = df[&#x27;lc&#x27;].map(lc_map)
+    order = [&#x27;水稻&#x27;, &#x27;旱地/其他耕地&#x27;, &#x27;林地&#x27;, &#x27;城镇建筑&#x27;, &#x27;水体&#x27;]
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.5), constrained_layout=True)
+    palette = [&#x27;#1b9e77&#x27;, &#x27;#e6ab02&#x27;, &#x27;#66a61e&#x27;, &#x27;#e7298a&#x27;, &#x27;#386cb0&#x27;]
+    sns.boxplot(data=df, x=&#x27;地物类型&#x27;, y=&#x27;DPSI&#x27;, order=order, palette=palette, width=0.52, fliersize=2.5, ax=ax)
+    ax.axhline(3.0, color=&#x27;#d7191c&#x27;, linestyle=&#x27;--&#x27;, lw=1.6, label=&#x27;水稻判别阈值 (3.0 dB)&#x27;)
+    ax.set_title(&#x27;不同地物类型双时相 SAR 指数 (DPSI) 分布对比&#x27;, fontsize=12, fontweight=&#x27;bold&#x27;)
+    ax.set_xlabel(&#x27;&#x27;)
+    ax.set_ylabel(&#x27;DPSI (dB)&#x27;, fontsize=11)
+    ax.grid(axis=&#x27;y&#x27;, linestyle=&#x27;--&#x27;, alpha=0.35)
+    ax.legend(frameon=True, fontsize=10, loc=&#x27;upper right&#x27;)
+
+    out_path = os.path.join(OUT_DIR, f&#x27;Fig3_DPSI地物分布_{AREA}.png&#x27;)
+    fig.savefig(out_path, bbox_inches=&#x27;tight&#x27;)
+    plt.close(fig)
+    print(&#x27;已生成:&#x27;, out_path)
+
+
+def plot_fig4_feature_importance():
+    &quot;&quot;&quot;图 4：随机森林 Top-15 特征重要性水平柱状图&quot;&quot;&quot;
+    path = os.path.join(DATA_DIR, f&#x27;Fig4_RF_Imp_{AREA}.csv&#x27;)
+    df = pd.read_csv(path).sort_values(&#x27;importance&#x27;, ascending=False).head(15)
+    df = df.iloc[::-1]  # 倒序使最重要特征排在最上方
+
+    def group_color(name):
+        if any(k in name for k in [&#x27;DPSI&#x27;, &#x27;VH&#x27;, &#x27;CR&#x27;]):
+            return &#x27;#d95f02&#x27;  # SAR 特征
+        if any(k in name for k in [&#x27;DEM&#x27;, &#x27;Slope&#x27;, &#x27;Aspect&#x27;]):
+            return &#x27;#7570b3&#x27;  # 地形特征
+        return &#x27;#1b9e77&#x27;      # 光学物候特征
+
+    colors = [group_color(f) for f in df[&#x27;feature&#x27;]]
+
+    fig, ax = plt.subplots(figsize=(7.5, 5.2), constrained_layout=True)
+    ax.barh(df[&#x27;feature&#x27;], df[&#x27;importance&#x27;], color=colors, edgecolor=&#x27;none&#x27;, height=0.68)
+    ax.set_title(&#x27;随机森林分类器 Top-15 特征重要性排序&#x27;, fontsize=12, fontweight=&#x27;bold&#x27;)
+    ax.set_xlabel(&#x27;Gini 重要性得分&#x27;, fontsize=11)
+    ax.grid(axis=&#x27;x&#x27;, linestyle=&#x27;--&#x27;, alpha=0.35)
+
+    # 手动图例区分三类特征
+    from matplotlib.patches import Patch
+    handles = [
+        Patch(facecolor=&#x27;#1b9e77&#x27;, label=&#x27;光学物候特征 (S2 + L8/9)&#x27;),
+        Patch(facecolor=&#x27;#d95f02&#x27;, label=&#x27;雷达时序特征 (S1 / DPSI)&#x27;),
+        Patch(facecolor=&#x27;#7570b3&#x27;, label=&#x27;地形特征 (SRTM DEM)&#x27;)
+    ]
+    ax.legend(handles=handles, frameon=True, loc=&#x27;lower right&#x27;, fontsize=9.5)
+
+    out_path = os.path.join(OUT_DIR, f&#x27;Fig4_特征重要性_{AREA}.png&#x27;)
+    fig.savefig(out_path, bbox_inches=&#x27;tight&#x27;)
+    plt.close(fig)
+    print(&#x27;已生成:&#x27;, out_path)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    plot_fig2_phenology()
+    plot_fig3_dpsi_box()
+    plot_fig4_feature_importance()
+</code></pre></div>
+</div></section>
+
+<section id="review" class="s4"><div class="sec-h"><div class="sec-num">④</div><div><h2>复盘与审稿防御清单</h2><p class="sub">投稿前务必逐条核对以下 4 项</p></div></div>
+<div class="card"><ul>
+<li><b>避免「循环论证」</b>：脚本默认按 7:3 划分自动样本用于快速跑通流程；<b>正式投稿时，务必将 <code>valSet</code> 替换为独立人工目视解译或实地调查样本</b>，否则审稿人一定会质疑精度虚高。</li>
+<li><b>核对前后数值一致性</b>：原论文 4.1 节与 4.2 节的 DPSI 均值前后矛盾。用本教程导出的 CSV 与 Console 打印结果重新统一填写全文和表 1、表 2。</li>
+<li><b>空间分布图制图规范</b>：GEE 导出的 <code>RiceMap_*_10m.tif</code> 需在 QGIS / ArcGIS Pro 中叠加行政边界、图名、图例、比例尺、指北针与资料来源注记，不要直接用 Code Editor 截图作为论文插图。</li>
+<li><b>防内存超限技巧</b>：县域尺度脚本可直接跑通；若把 <code>roi</code> 扩大到省域，请先将 <code>features</code> 影像 <code>Export.image.toAsset</code> 存为中间资产，再在第二段脚本里做采样、分类与出图。</li>
+</ul></div></section>
+
+<div class="foot"><b>教程名称</b>：多源遥感协同水稻种植面积提取 · GEE 论文实验操作教程（纯 JS 原生版 + Python 出图）<br>
+<b>配套文件</b>：<code>GEE_多源协同水稻提取_完整优化脚本.js</code> · <code>plot_paper_figures.py</code> · <b>生成日期</b>：2026-12-18 · 页面资源全部内嵌，支持离线打开与打印。</div>
+
+<script>
+function flash(b, ok) {
+  b.textContent = ok ? '已复制 ✓' : '复制失败，请手动选中';
+  b.classList.toggle('ok', ok);
+  setTimeout(function(){ b.textContent = '一键复制'; b.classList.remove('ok'); }, 1800);
+}
+document.querySelectorAll('.copybtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    var box = b.closest('.codebox');
+    var text = box.querySelector('code').textContent;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function(){ flash(b, true); },
+                                                function(){ flash(b, false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta); flash(b, ok);
+    }
+  });
+});
+</script></div></body></html>

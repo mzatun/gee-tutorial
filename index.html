@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="GEE 遥感智能计算教程专题：专题 0–7 全专题脚本案例 + 梅州综合实战 + 知识体系星云树与四视图，嘉应学院遥感在线智能计算课程群成果，单文件离线可开。">
+<title>GEE 遥感智能计算教程专题 · 嘉应学院遥感在线智能计算</title>
+<style>
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --ink:#0f2233; --ink2:#41556b; --ink3:#7286a0;
+  --line:#e2eaf3; --space:#0b3b5c; --teal:#0e9f8e; --teal-soft:#effbf8; --teal-line:#7fe0cf;
+  --blue:#1c64b8; --blue-soft:#eff5ff; --blue-line:#b4ccf0;
+  --amber-soft:#fffaeb; --amber-line:#fbd98a; --amber-ink:#7c4a03;
+  --violet:#5b4bc4; --rose:#b3243f; --rose-soft:#fff2f4; --rose-line:#f6b7c2;
+  --shadow:0 1px 2px rgba(12,35,58,.05),0 10px 26px rgba(12,35,58,.07);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.8;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#071f33 0%,#0d4a63 46%,#0f8f86 100%);color:#fff;padding:60px 0 48px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-90px;top:-70px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 66%)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 26px;position:relative}
+.kicker{display:inline-block;font-size:12px;letter-spacing:1.2px;font-weight:600;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;margin-bottom:16px}
+.hero h1{font-size:32px;line-height:1.28;margin:0 0 12px;font-weight:800;letter-spacing:-.3px}
+.hero p{margin:0;color:rgba(255,255,255,.93);font-size:14.6px;max-width:830px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-meta span{font-size:12.5px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);padding:5px 12px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;margin-top:22px;background:#fff;color:#0b4a63;font-weight:700;
+  font-size:13.5px;text-decoration:none;padding:9px 18px;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none;margin-left:10px}
+
+/* Section */
+section{margin-top:44px;scroll-margin-top:20px}
+.sec-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.sec-num{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;background:var(--space);color:#fff;font-weight:800}
+.sec-h h2{margin:0;font-size:22.5px;font-weight:800;letter-spacing:-.2px;line-height:1.32}
+.sec-h .sub{margin:2px 0 0;font-size:13.5px;color:var(--ink3)}
+.s2 .sec-num{background:var(--blue)} .s3 .sec-num{background:#c2760a}
+.s4 .sec-num{background:var(--violet)} .s5 .sec-num{background:var(--teal)} .s6 .sec-num{background:var(--rose)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px}
+.card>h3{margin:0 0 8px;font-size:17px;font-weight:700}
+.card p{margin:9px 0}
+.lead{font-size:15px;color:var(--ink2)}
+b{color:var(--ink)}
+
+/* Mini cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow)}
+.mini h5{margin:0 0 6px;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.mini p{margin:0;font-size:13.4px;color:var(--ink2);line-height:1.72}
+.dot{width:9px;height:9px;border-radius:99px;display:inline-block;flex:0 0 auto}
+.d-teal{background:#0e9f8e}.d-blue{background:#1c64b8}.d-amber{background:#c2760a}.d-violet{background:#5b4bc4}.d-rose{background:#b3243f}
+
+/* Table */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.6px;background:#fff}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f2f7fc;font-weight:700;color:#28425c;font-size:12.6px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td code{background:#eef4f8;padding:1px 6px;border-radius:5px;font-size:12.5px;font-family:Consolas,monospace;color:#0f3a52}
+
+/* Topic cards */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:16px;margin:16px 0}
+.topic{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:19px 21px 17px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .12s ease,box-shadow .12s ease}
+.topic:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(12,35,58,.13)}
+.topic .t-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.topic .t-no{flex:0 0 auto;min-width:36px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0b3b5c,#0e9f8e);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;padding:0 8px}
+.topic .t-title{font-size:15.8px;font-weight:800;line-height:1.36}
+.topic .t-desc{font-size:13.2px;color:var(--ink2);margin:2px 0 10px;flex:1;line-height:1.72}
+.topic .t-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.topic .t-chips span{font-size:11px;color:var(--ink3);background:#f2f7fb;border:1px solid var(--line);padding:2px 8px;border-radius:99px}
+.topic .t-go{font-size:12.5px;font-weight:700;color:var(--teal)}
+.topic.case .t-no{background:linear-gradient(135deg,#a35b06,#c2760a)}
+.topic.case .t-go{color:#a35b06}
+.topic.map .t-no{background:linear-gradient(135deg,#4a3bb0,#5b4bc4)}
+.topic.map .t-go{color:#4a3bb0}
+
+/* Note / tip */
+.note{background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13.4px;color:#173a63}
+.note .th{display:block;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:5px}
+.tip{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13.2px;color:var(--amber-ink);line-height:1.75}
+.tip .th{display:block;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:5px;color:#92400e}
+.quote{background:#f0faf8;border-left:4px solid #0e9f8e;border-radius:0 10px 10px 0;padding:12px 18px;margin:14px 0;font-size:14px;color:#1c4a45}
+.quote .lbl{display:block;font-size:11.5px;font-weight:700;color:#0e9f8e;letter-spacing:.6px;margin-bottom:4px}
+
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:14px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.step .st{font-size:12px;font-weight:800;color:var(--teal);letter-spacing:.6px}
+.step h5{margin:4px 0 6px;font-size:15px;font-weight:800}
+.step p{margin:0;font-size:13.2px;color:var(--ink2)}
+.step .time{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--ink3);background:#f2f7fb;border:1px solid var(--line);padding:2px 9px;border-radius:99px}
+
+.src{background:var(--rose-soft);border:1px solid var(--rose-line);border-radius:12px;padding:16px 20px}
+.src h5{margin:0 0 6px;font-size:14.5px;color:#8d1c33;font-weight:800}
+.src p,.src li{font-size:13.4px;color:#7c1a2e}
+.src ul{margin:6px 0 0;padding-left:20px}
+
+.foot{margin-top:42px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);line-height:1.85}
+.foot b{color:var(--ink2)}
+.wm{position:fixed;right:10px;bottom:8px;font-size:11px;letter-spacing:.3px;font-weight:600;color:#5b6b72;opacity:.5;z-index:120;
+  pointer-events:none;user-select:none;background:rgba(255,255,255,.4);padding:2px 8px;border-radius:6px}
+
+@media (max-width:760px){
+  .wrap{padding:0 14px 60px}
+  .hero{padding:42px 0 34px}
+  .hero h1{font-size:24px}
+  body{font-size:15px}
+  .topics,.grid,.path{grid-template-columns:1fr}
+}
+@media print{
+  .btn,.wm{display:none!important}
+  body{background:#fff}
+  .card,.topic,.mini,.step{box-shadow:none}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">嘉应学院 · 遥感在线智能计算课程群 · 教程智能体成果</div>
+    <h1>GEE 遥感智能计算 · 教程专题</h1>
+    <p>一套按「原理 → 逻辑 → 过程」重编的 Google Earth Engine 教程：专题 0–7 全链条脚本案例讲清云端遥感怎么算，2 篇梅州综合实战把方法落到真实区域，再加 2 幅知识体系导航（80 节点星云树 / 85 节点 139 关系四视图）帮你定位到具体节点。全部单文件 HTML，双击离线可开。</p>
+    <div class="hero-meta">
+      <span>专题 0–7 全链条脚本</span>
+      <span>2 篇综合实战</span>
+      <span>2 幅知识导航</span>
+      <span>85 节点 · 139 关系</span>
+      <span>十项高频失分点速查</span>
+      <span>单文件 · 零依赖</span>
+    </div>
+    <a class="btn" href="#nav">浏览教程目录</a>
+    <a class="btn ghost" href="#map">知识体系导航</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 1 为什么用 GEE -->
+  <section id="why">
+    <div class="sec-h">
+      <div class="sec-num">1</div>
+      <div><h2>为什么这门课从 GEE 开始</h2><p class="sub">不是学一门编程语言，是换一套遥感计算的作业方式</p></div>
+    </div>
+    <div class="card">
+      <p class="lead">传统作业方式是<b>先下载、再本地算</b>：几十景影像要几百 GB 硬盘、几小时预处理，换一台机器就重来。GEE 改的是这一层——<b>影像存在云端，算力在服务端，脚本只描述“算什么”</b>。所以这门课的重点不是语法，而是把遥感问题翻译成“对象 + 算子 + 归约”的计算表达式。</p>
+      <div class="quote"><span class="lbl">一句话判断</span>
+        学 GEE 的收益不在“会写脚本”，在于<b>把一次分析做成可复现、可放大到全区的流程</b>；代价是要接受服务端对象、延迟求值这些反直觉的规矩。教程的组织方式就围绕这组取舍展开。
+      </div>
+    </div>
+    <div class="grid">
+      <div class="mini"><h5><span class="dot d-blue"></span>云端算力，不搬数据</h5><p>数据在谷歌侧，脚本上云执行；本地只负责写代码与看图。</p></div>
+      <div class="mini"><h5><span class="dot d-teal"></span>对象模型驱动</h5><p>Geometry / Feature / Image / ImageCollection 四大家族撑起全部空间与栅格操作。</p></div>
+      <div class="mini"><h5><span class="dot d-amber"></span>延迟求值</h5><p>代码先攒成计算图，到 <code>addLayer</code> / <code>print</code> / <code>Export</code> 才真正算，这是最多误解的来源。</p></div>
+      <div class="mini"><h5><span class="dot d-violet"></span>可复现可追溯</h5><p>参数、尺度、投影写进脚本，报告里的数字能回到脚本与控制台核对。</p></div>
+      <div class="mini"><h5><span class="dot d-rose"></span>本地化的必要性</h5><p>梅州是低山丘陵与河谷盆地，平原论文的阈值与指标不能照搬，实战篇专门讲改造。</p></div>
+    </div>
+  </section>
+
+  <!-- 2 教程主线 -->
+  <section id="nav" class="s2">
+    <div class="sec-h">
+      <div class="sec-num">2</div>
+      <div><h2>教程主线 · 专题 0–7 全链条脚本</h2><p class="sub">从对象家族到梅州综合实战，一条链走完一个遥感问题</p></div>
+    </div>
+
+    <a class="topic" href="GEE全专题脚本案例与梅州综合实战.html" style="margin-bottom:18px">
+      <div class="t-head"><span class="t-no">主线</span><span class="t-title">GEE 全专题脚本案例与梅州综合实战指导</span></div>
+      <p class="t-desc">一篇打通专题 0–7：绪论讲透对象家族与延迟求值 → 下载与预处理（去云定标、镶嵌裁剪、地形派生、导出）→ 土地利用面积与转移矩阵 → 指数与 OTSU 阈值 → K-Means / RF / SVM 分类与精度评价 → Sen+MK 趋势与 CVA 变化检测 → FVC 与 LST 反演 → 梅州综合实战，末附「十项高频失分点」速查。每个专题给出可复制脚本、参数口径与踩坑点。</p>
+      <div class="t-chips"><span>8 个专题</span><span>可复制脚本</span><span>原理 · 逻辑 · 过程</span><span>失分点速查</span></div>
+      <span class="t-go">打开主线教程 →</span>
+    </a>
+
+    <div class="card">
+      <h3>专题清单：每一讲解决一个具体问题</h3>
+      <div class="tw">
+      <table>
+        <tr><th style="width:88px">专题</th><th>核心问题</th><th style="width:250px">关键对象 / 算子</th></tr>
+        <tr><td><b>专题 0</b></td><td>绪论：GEE 对象家族与延迟求值初探</td><td><code>ee.Image</code> · <code>Map.addLayer</code> · DAG</td></tr>
+        <tr><td><b>专题 1</b></td><td>遥感数据下载与预处理</td><td><code>QA_PIXEL</code> 位运算 · <code>median</code> · <code>clip</code> · <code>Export</code></td></tr>
+        <tr><td><b>专题 2</b></td><td>土地利用分析：面积核算与转移矩阵</td><td><code>pixelArea</code> · <code>group</code> · 编码法转移矩阵</td></tr>
+        <tr><td><b>专题 3</b></td><td>指数计算（阈值法）：多指数与自适应阈值</td><td><code>normalizedDifference</code> · OTSU</td></tr>
+        <tr><td><b>专题 4</b></td><td>影像分类：非监督聚类与监督分类对比</td><td><code>wekaKMeans</code> · <code>smileRandomForest</code> · <code>svm</code></td></tr>
+        <tr><td><b>专题 5</b></td><td>时序分析与变化检测</td><td>Sen 斜率 · Mann-Kendall · 双时相 CVA</td></tr>
+        <tr><td><b>专题 6</b></td><td>地表参数反演：植被覆盖度与地表温度</td><td>像元二分 FVC · 比辐射率 ε · <code>ST_B10</code></td></tr>
+        <tr><td><b>专题 7</b></td><td>综合实战：梅州市撂荒耕地提取与低山丘陵地形特征</td><td>物候判别 · 地形位指数 · 分布指数</td></tr>
+      </table>
+      </div>
+      <p style="font-size:12.6px;color:var(--ink3)">注：各专题脚本均给出可直接 Run 的完整代码与参数说明；专题 7 另有独立实战篇，见下节。</p>
+    </div>
+  </section>
+
+  <!-- 3 综合实战 -->
+  <section id="case" class="s3">
+    <div class="sec-h">
+      <div class="sec-num">3</div>
+      <div><h2>综合实战 · 把方法落到真实区域</h2><p class="sub">两篇论文级操作教程：一个讲多源协同提取，一个讲本土化改造</p></div>
+    </div>
+    <div class="topics">
+      <a class="topic case" href="综合_多源协同水稻提取_论文实验教程.html">
+        <div class="t-head"><span class="t-no">实战1</span><span class="t-title">多源协同水稻种植面积提取 · 论文实验</span></div>
+        <p class="t-desc">按论文复现的路子走：完整可复制脚本 → 三大研究区与产出清单 → 原文诊断与 GEE 专项优化对照 → 六步跑通提取流程 → Python 300 DPI 一键出图 → 复盘与审稿防御清单。</p>
+        <div class="t-chips"><span>水稻提取</span><span>多源协同</span><span>论文图表复现</span><span>审稿防御</span></div>
+        <span class="t-go">打开教程 →</span>
+      </a>
+      <a class="topic case" href="综合_梅州撂荒耕地提取与地形特征分析.html">
+        <div class="t-head"><span class="t-no">实战2</span><span class="t-title">梅州撂荒耕地提取与低山丘陵地形特征</span></div>
+        <p class="t-desc">先回答“为什么不能照搬巫山论文”，再做本土化指标改造：双季稻与常绿杂草物候曲线交互实验、O1–O8 数据对象详解、业务逻辑与六步操作法、图斑落到梅江河里的排错教学、可勾选的截图清单。</p>
+        <div class="t-chips"><span>撂荒耕地</span><span>物候判别</span><span>地形位指数</span><span>本土化改造</span></div>
+        <span class="t-go">打开教程 →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4 知识体系 -->
+  <section id="map" class="s4">
+    <div class="sec-h">
+      <div class="sec-num">4</div>
+      <div><h2>知识体系导航 · 先定位，再动手</h2><p class="sub">两幅交互图谱，同一套体系的两种看法</p></div>
+    </div>
+    <div class="topics">
+      <a class="topic map" href="知识体系_星云树.html">
+        <div class="t-head"><span class="t-no">图1</span><span class="t-title">知识成长树 · 星云版（80 节点）</span></div>
+        <p class="t-desc">六个组（平台基础 / 数据类型 / 算子与参数 / 专题方法链 / 梅州综合实战 / 学习方法）逐层展开，按前置依赖顺序点亮节点：每点一个知识点就核对掌握判据，进度自动存档，可导出个人点亮档案。</p>
+        <div class="t-chips"><span>80 节点</span><span>6 组</span><span>依赖点亮</span><span>明暗双主题</span><span>档案导出</span></div>
+        <span class="t-go">打开星云树 →</span>
+      </a>
+      <a class="topic map" href="知识体系_四视图.html">
+        <div class="t-head"><span class="t-no">图2</span><span class="t-title">本体论四视图（85 节点 · 139 关系）</span></div>
+        <p class="t-desc">一页四视：思维导图可折叠、能力矩阵（知识领域 × 成长阶段）、知识图谱成簇着色并渐进展开、学习路线按三条航线组织——入门主线、分析方法进阶、梅州综合实战，节点附授课备注。</p>
+        <div class="t-chips"><span>85 节点 · 139 关系</span><span>4 视图</span><span>3 条航线</span><span>渐进防密集</span></div>
+        <span class="t-go">打开四视图 →</span>
+      </a>
+    </div>
+    <div class="note"><span class="th">两幅图怎么分工</span>
+      要<b>带学生按课上节奏走</b>，用星云树：节点顺序就是授课顺序，点亮能当作业打卡。要<b>检索、备课、写论文找依据</b>，用四视图：能按维度筛、按关系追前驱后继，三条航线直接对应课时安排。
+    </div>
+  </section>
+
+  <!-- 5 学习路线 -->
+  <section id="path" class="s5">
+    <div class="sec-h">
+      <div class="sec-num">5</div>
+      <div><h2>建议的学习顺序</h2><p class="sub">三段递进：先跑通、再走方法链、最后做区域实战</p></div>
+    </div>
+    <div class="path">
+      <div class="step">
+        <div class="st">第一阶段</div>
+        <h5>平台认知 → 首张影像</h5>
+        <p>读文档与对象家族，跑通梅州 Sentinel-2 真/假彩色合成，用 Inspector 校验像元值。目标：不再怕控制台里的服务端对象。</p>
+        <span class="time">约 3 小时 · 专题 0</span>
+      </div>
+      <div class="step">
+        <div class="st">第二阶段</div>
+        <h5>方法链：预处理到反演</h5>
+        <p>预处理、土地利用、指数阈值、分类、时序变化、FVC/LST 六段，每段都先讲口径再给脚本。目标：能独立完成一次完整分析。</p>
+        <span class="time">约 6 小时 · 专题 1–6</span>
+      </div>
+      <div class="step">
+        <div class="st">第三阶段</div>
+        <h5>区域实战与复盘</h5>
+        <p>做梅州撂荒耕地或多源水稻提取，按“小框调参 → 固化资产 → 全境跑”流程交付，并把截图与报错留成证据。</p>
+        <span class="time">约 5 小时 · 专题 7 与实战篇</span>
+      </div>
+    </div>
+    <div class="tip"><span class="th">三条纪律</span>
+      每步先在小范围跑通再放大；参数、尺度、投影必须写进脚本；报告里的每个数字都要能回到脚本或控制台核对。
+    </div>
+  </section>
+
+  <!-- 6 版权 -->
+  <section id="copy" class="s6">
+    <div class="sec-h">
+      <div class="sec-num">6</div>
+      <div><h2>来源与版权说明</h2><p class="sub">素材来源、重编范围与使用边界</p></div>
+    </div>
+    <div class="src">
+      <h5>⚠ 请先读这一段</h5>
+      <p><b>平台与数据：</b>Google Earth Engine 由 Google 提供，教程中使用的 Landsat / Sentinel-2 / SRTM / ESA WorldCover / Dynamic World 等数据集的版权与使用条款归各数据提供方，使用前请阅读对应数据集说明。</p>
+      <p><b>重编声明：</b>本教程由嘉应学院遥感在线智能计算课程群的「教程智能体」整理与二次开发——按「原理 → 逻辑 → 过程」重构章节、绘制原理示意图、编写脚本说明与排错案例，<b>不包含、不分发任何原始影像数据文件</b>。</p>
+      <ul>
+        <li>教程中的脚本与参数以你当前使用的 GEE 版本与官方文档为准，界面与算子可能随平台更新变化；</li>
+        <li>区域实战结论只对梅州研究区与对应时间窗成立，换区域需重做阈值与物候标定；</li>
+        <li>本教程仅用于教学与学习交流，不作商业用途；如需引用请注明“嘉应学院遥感在线智能计算课程群整理”。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>GEE 遥感智能计算 · 教程专题 · 嘉应学院遥感在线智能计算课程群</b><br>
+    教程制作：© mzatun.github.io ｜ 结构：为什么用 GEE / 教程主线 / 综合实战 / 知识体系 / 学习顺序 / 版权说明<br>
+    全部页面为单文件 HTML，双击即可离线打开；知识图谱与脚本示例均内联，无外部依赖。
+  </div>
+
+</div>
+
+<div class="wm">© mzatun.github.io</div>
+
+</body>
+</html>
